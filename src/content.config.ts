@@ -20,6 +20,8 @@ const blog = defineCollection({
 
       updatedAt: z.coerce.date().optional(),
 
+      category: z.string(),
+
       tags: z.array(z.string()).default([]),
 
       series: z
@@ -37,6 +39,40 @@ const blog = defineCollection({
 
       cover: image().optional(),
       coverAlt: z.string().optional(),
+    }),
+});
+
+const works = defineCollection({
+  loader: glob({
+    base: './src/content/works',
+    pattern: '**/*.md',
+  }),
+
+  schema: ({ image }) =>
+    z.object({
+      title: z.string().min(1),
+      subtitle: z.string().min(1),
+      description: z.string().min(1),
+      overview: z.string().min(1),
+
+      role: z.string().min(1),
+
+      year: z.string().min(1),
+
+      cover: image(),
+      coverAlt: z.string(),
+
+      tags: z.array(z.string()).default([]),
+
+      highlights: z.array(z.string()).default([]),
+
+      featured: z.boolean().default(false),
+      draft: z.boolean().default(false),
+
+      repository: z.url().optional(),
+      website: z.url(),
+
+      order: z.number().int().default(0),
     }),
 });
 
@@ -70,5 +106,6 @@ const projects = defineCollection({
 
 export const collections = {
   blog,
+  works,
   projects,
 };

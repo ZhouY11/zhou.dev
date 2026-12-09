@@ -1,11 +1,13 @@
 ---
-import { siteConfig } from '../../config/site';
-import SearchIsland from '../search/SearchIsland.astro';
-import ThemeSwitcher from '../theme/ThemeSwitcher.astro';
+import { siteConfig } from '@/config/site';
+
+import AudioControlIsland from '../audio/AudioControlIsland.astro';
+import BrandLogoIsland from '../brand/BrandLogoIsland.astro';
 
 const pathname = Astro.url.pathname;
+const isHome = pathname === '/';
 
-const isActive = (href: string) => {
+const isNavActive = (href: string): boolean => {
   if (href === '/') {
     return pathname === '/';
   }
@@ -14,87 +16,169 @@ const isActive = (href: string) => {
 };
 ---
 
-<header class="sticky top-0 z-50 border-b border-border bg-bg/80 backdrop-blur-xl">
-  <div class="mx-auto flex h-16 max-w-6xl items-center gap-4 px-6">
-    <div class="flex w-full items-center justify-between gap-8 md:justify-normal">
-      <a
-        href="/"
-        class="focus-ring text-lg font-semibold tracking-tight text-fg"
-        aria-label="返回首页"
-      >
-        {siteConfig.name}<span class="text-brand">.</span>
-      </a>
+<header
+  class="site-header-root pointer-events-none fixed top-3 right-0 left-0 z-40 sm:top-4"
+  transition:name="site-header"
+  data-site-header
+  data-home-header={isHome ? 'true' : 'false'}
+  data-scrolled="false"
+  data-interactive-ui="true"
+>
+  <div class="site-header-container pointer-events-auto" data-header-container>
+    <div
+      class="site-header-bar flex items-center justify-between gap-6 rounded-2xl sm:gap-8"
+      data-header-bar
+    >
+      <div class="site-header-glass-surface liquid-glass" aria-hidden="true"></div>
 
-      <SearchIsland />
-    </div>
+      {/* Zone 1: Brand mark island */}
+      <div class="relative z-10 flex items-center gap-6">
+        <BrandLogoIsland />
+      </div>
 
-    <nav class="hidden flex-none items-center gap-1 md:flex" aria-label="主导航">
-      <ThemeSwitcher />
-
-      <div class="mx-2 h-4 w-px bg-border" aria-hidden="true"></div>
-
-      {
-        siteConfig.nav.map((item) => (
-          <a
-            href={item.href}
-            aria-current={isActive(item.href) ? 'page' : undefined}
-            class:list={[
-              'min-w-fit rounded-lg focus-ring px-3 py-2 text-sm text-fg-muted transition-colors duration-200 hover:bg-bg-muted hover:text-fg',
-              isActive(item.href) ? 'bg-bg-muted text-fg' : 'text-fg-muted hover:text-fg',
-            ]}
-          >
-            {item.label}
-          </a>
-        ))
-      }
-
-      <div class="mx-2 h-4 w-px bg-border" aria-hidden="true"></div>
-
-      <a
-        href={siteConfig.links.github}
-        target="_blank"
-        rel="noreferrer"
-        class="rounded-lg focus-ring px-3 py-2 text-sm text-fg-muted transition-colors duration-200 hover:bg-bg-muted hover:text-fg"
-      >
-        GitHub
-      </a>
-    </nav>
-
-    <details class="relative md:hidden">
-      <summary
-        class="cursor-pointer list-none rounded-lg border border-border px-3 py-2 text-sm text-fg-muted"
-      >
-        Menu
-      </summary>
-
+      {/* Zone 2: Astro SSR route navigation aligned with zhou.dev */}
       <nav
-        class="absolute top-12 right-0 min-w-40 rounded-xl border border-border bg-bg p-2 shadow-2xl"
-        aria-label="移动端导航"
+        aria-label="主导航"
+        class="relative z-10 hidden items-center gap-7 text-sm font-medium text-fg-muted md:flex lg:gap-8"
       >
         {
-          siteConfig.nav.map((item) => (
-            <a
-              href={item.href}
-              aria-current={isActive(item.href) ? 'page' : undefined}
-              class:list={[
-                'block rounded-lg px-3 py-2 text-sm',
-                isActive(item.href) ? 'bg-bg-muted text-fg' : 'text-fg-muted',
-              ]}
-            >
-              {item.label}
-            </a>
-          ))
+          siteConfig.nav.map((item) => {
+            const active = isNavActive(item.href);
+            return (
+              <a
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                class:list={[
+                  "relative shrink-0 px-1 py-1.5 whitespace-nowrap transition-colors after:absolute after:right-0 after:bottom-0 after:left-0 after:h-px after:bg-linear-to-r after:from-transparent after:via-brand after:to-transparent after:transition-transform after:duration-300 after:content-['']",
+                  active
+                    ? 'text-fg after:scale-x-100'
+                    : 'after:scale-x-0 hover:text-fg hover:after:scale-x-100',
+                ]}
+              >
+                {item.label}
+              </a>
+            );
+          })
+        }
+      </nav>
+
+      {/* Zone 3: Home-only Space audio control island + Astro native mobile menu */}
+      <div class="relative z-10 flex shrink-0 items-center gap-2">
+        {
+          isHome && (
+            <div data-audio-control>
+              <AudioControlIsland />
+            </div>
+          )
         }
 
-        <a
-          href={siteConfig.links.github}
-          target="_blank"
-          rel="noreferrer"
-          class="block rounded-lg px-3 py-2 text-sm text-fg-muted"
-        >
-          GitHub
-        </a>
-      </nav>
-    </details>
+        <details data-mobile-nav class="relative md:hidden">
+          <summary
+            aria-label="打开导航菜单"
+            class="header-mobile-summary cursor-target cursor-pointer list-none rounded-full border border-highlight/10 bg-highlight/4 px-3 py-2 text-xs font-medium text-fg transition-all duration-300 select-none hover:bg-highlight/9"
+          >
+            菜单
+          </summary>
+
+          <nav
+            aria-label="移动端导航"
+            class="liquid-glass liquid-glass-popover absolute top-12 right-0 z-50 flex min-w-44 flex-col gap-1 rounded-2xl p-2.5"
+          >
+            {
+              siteConfig.nav.map((item) => {
+                const active = isNavActive(item.href);
+                return (
+                  <a
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    class:list={[
+                      'block rounded-lg px-3.5 py-2 text-sm transition-colors',
+                      active
+                        ? 'bg-highlight/10 text-fg'
+                        : 'text-fg-secondary hover:bg-highlight/5 hover:text-fg',
+                    ]}
+                  >
+                    {item.label}
+                  </a>
+                );
+              })
+            }
+          </nav>
+        </details>
+      </div>
+    </div>
   </div>
 </header>
+
+<script>
+  const HEADER_SCROLL_GLASS_THRESHOLD = 72;
+
+  function isHeaderScrolled(
+    scrollY: number,
+    threshold: number = HEADER_SCROLL_GLASS_THRESHOLD,
+  ): boolean {
+    if (!Number.isFinite(scrollY)) return false;
+    return scrollY > threshold;
+  }
+
+  let headerAbortController: AbortController | null = null;
+
+  const initHeaderBehavior = () => {
+    headerAbortController?.abort();
+    headerAbortController = new AbortController();
+    const { signal } = headerAbortController;
+
+    const header = document.querySelector<HTMLElement>('[data-site-header]');
+    const bar = document.querySelector<HTMLElement>('[data-header-bar]');
+    const mobileNav = document.querySelector<HTMLDetailsElement>('[data-mobile-nav]');
+
+    if (header && bar) {
+      const syncScrollState = () => {
+        const scrolled = isHeaderScrolled(window.scrollY);
+        const nextValue = scrolled ? 'true' : 'false';
+        if (header.dataset.scrolled === nextValue) return;
+        header.dataset.scrolled = nextValue;
+      };
+
+      syncScrollState();
+      window.addEventListener('scroll', syncScrollState, { passive: true, signal });
+      window.addEventListener('resize', syncScrollState, { passive: true, signal });
+
+      bar.addEventListener(
+        'pointermove',
+        (e) => {
+          if (header.dataset.scrolled !== 'true') return;
+          const box = bar.getBoundingClientRect();
+          bar.style.setProperty('--glass-mx', `${e.clientX - box.left}px`);
+          bar.style.setProperty('--glass-my', `${e.clientY - box.top}px`);
+        },
+        { passive: true, signal },
+      );
+    }
+
+    if (mobileNav) {
+      window.addEventListener(
+        'keydown',
+        (e) => {
+          if (e.key === 'Escape' && mobileNav.open) {
+            mobileNav.open = false;
+          }
+        },
+        { signal },
+      );
+      window.addEventListener(
+        'pointerdown',
+        (e) => {
+          if (mobileNav.open && !mobileNav.contains(e.target as Node)) {
+            mobileNav.open = false;
+          }
+        },
+        { signal },
+      );
+    }
+  };
+
+  document.addEventListener('astro:after-swap', initHeaderBehavior);
+  document.addEventListener('astro:page-load', initHeaderBehavior);
+  initHeaderBehavior();
+</script>

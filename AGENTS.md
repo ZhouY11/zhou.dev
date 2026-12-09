@@ -10,7 +10,9 @@
 - Prefer shadcn + React Aria for justified complex React interaction primitives instead of rebuilding accessibility, keyboard navigation, or focus management manually.
 - CSS owns normal responsive layout.
 - Site semantic tokens are the theme source of truth; shadcn tokens are adapters, not a second theme system.
-- Preserve the Chinese-first product direction and the existing Luma + Zinc visual language.
+- The site is dark-only, led by the black-hole homepage. Do not add theme switching or system/light theme behavior.
+- Define shared UI colors and fonts in `src/styles/tokens.css` using `--site-*`; consume semantic utilities or adapters instead of hardcoded UI palettes.
+- Preserve the Chinese-first product direction, Luma component language, the new deep-space/lavender palette, and the original Inter typography.
 
 ## Project Context
 

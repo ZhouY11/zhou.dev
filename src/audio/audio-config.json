@@ -1,0 +1,7 @@
+{
+  "ambientUrls": ["/audio/theriver.mp3", "./audio/riverend.mp3"],
+  "ambientUrl": "",
+  "rippleUrl": "",
+  "playbackMode": "sequence",
+  "loop": true
+}
