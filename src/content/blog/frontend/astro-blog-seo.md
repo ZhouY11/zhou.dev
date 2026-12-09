@@ -3,10 +3,11 @@ title: 从 0 开始理解 SEO：我在 Astro 博客中做了什么
 description: 从一个前端工程师的视角，记录我在 Astro 个人技术博客中对页面语义、Canonical、Sitemap、robots.txt、渲染架构、Core Web Vitals、Search Console、Open Graph 与内部链接的实践和理解。
 publishedAt: 2026-08-11
 updatedAt: 2026-08-18
+category: Frontend
 tags:
+  - Frontend
   - SEO
   - Astro
-  - Frontend
 series:
   id: astro-blog-from-zero
   order: 1

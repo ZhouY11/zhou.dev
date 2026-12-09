@@ -3,6 +3,7 @@ title: 从前端开发到 AI Agent：我的 Agent 工程化学习与实践
 description: 用于记录和实践 AI Agent 工程化、工具调用、上下文管理与应用开发的实验项目。
 publishedAt: 2026-08-19
 updatedAt: 2026-08-29
+category: AI Agent
 tags:
   - AI Agent
   - TypeScript

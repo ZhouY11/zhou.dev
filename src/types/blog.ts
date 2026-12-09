@@ -4,3 +4,15 @@ export interface BlogSearchItem {
   tags: string[];
   href: string;
 }
+
+export interface PostSummary {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  tags: string[];
+
+  publishedAt: Date;
+
+  href: string;
+}

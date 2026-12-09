@@ -1,0 +1,47 @@
+{
+  "coreHorizon": {
+    "shadowRadius": 0.95,
+    "classicRimStrength": 0.95,
+    "classicRimSharpness": 4.0,
+    "classicRimWidth": 0.16,
+    "featherVeilOpacity": 0.0,
+    "featherVeilRadius": 0.94,
+    "featherInnerThreshold": 0.72
+  },
+  "photonCorona": {
+    "mistOpacity": 0.0,
+    "mistRadius": 1.38,
+    "mistOuterFeather": 0.56,
+    "mistInnerCutoff": 0.78,
+    "mistBandWidth": 0.28,
+    "mistIntensity": 0.46
+  },
+  "accretionDisk": {
+    "innerRadius": 0.96,
+    "outerRadius": 7.2,
+    "haloInnerRadius": 0.92,
+    "haloOuterRadius": 3.3,
+    "innerEdgeStartRatio": 0.94,
+    "innerEdgeEndRatio": 1.14,
+    "innerCorePeakRatio": 1.12,
+    "innerCoreWidth": 0.38,
+    "midPillarCenter": 0.2,
+    "midPillarWidth": 0.24,
+    "outerDecay": 2.4,
+    "outerCoronaPower": 1.8,
+    "curtainFloor": 0.18,
+    "curtainExponent": 1.48,
+    "swirlTimeSpeed": 0.16,
+    "grazingFadeEnd": 0.24
+  },
+  "skyShadowAndAura": {
+    "horizonAuraStrength": 0.0,
+    "horizonAuraWidth": 0.48,
+    "shadowMaskInnerRatio": 0.85,
+    "shadowMaskOuterRatio": 1.28
+  },
+  "motionCompensation": {
+    "afterMotionSoftnessBoost": 0.0,
+    "timeRampSeconds": 5.0
+  }
+}

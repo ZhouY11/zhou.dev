@@ -1,4 +1,18 @@
+import themeTokens from '@/styles/tokens.css?raw';
+
 type RGBColor = [r: number, g: number, b: number];
+
+// Build-time bridge: OG images read the same semantic palette as browser UI.
+function siteColor(name: 'bg' | 'bg-elevated' | 'brand' | 'fg' | 'fg-muted'): RGBColor {
+  const hex = themeTokens.match(new RegExp(`--site-${name}:\\s*#([\\da-f]{6});`, 'i'))?.[1];
+  if (!hex) throw new Error(`Missing six-digit hex theme token: --site-${name}`);
+
+  return [
+    parseInt(hex.slice(0, 2), 16),
+    parseInt(hex.slice(2, 4), 16),
+    parseInt(hex.slice(4, 6), 16),
+  ];
+}
 
 export const ogConfig = {
   ogImageSite: '/og/site.png',
@@ -6,12 +20,8 @@ export const ogConfig = {
     './src/assets/fonts/og/NotoSansSC-Regular.ttf',
     './src/assets/fonts/og/NotoSansSC-SemiBold.ttf',
   ],
-  bgColor: [
-    [9, 9, 11],
-    [24, 24, 27],
-  ] as [RGBColor, RGBColor],
-  borderColor: [99, 102, 241] as RGBColor,
-  titleColor: [250, 250, 250] as RGBColor,
-  descriptionColor: [161, 161, 170] as RGBColor,
-  accentColor: [99, 102, 241] as const,
+  bgColor: [siteColor('bg'), siteColor('bg-elevated')] as [RGBColor, RGBColor],
+  borderColor: siteColor('brand'),
+  titleColor: siteColor('fg'),
+  descriptionColor: siteColor('fg-muted'),
 };

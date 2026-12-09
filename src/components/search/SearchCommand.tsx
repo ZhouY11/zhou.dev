@@ -236,7 +236,7 @@ export default function SearchCommand() {
         id="search-command-dialog"
         aria-labelledby="search-command-title"
         onClose={handleDialogClose}
-        className="m-auto w-[min(42rem,calc(100%-2rem))] overflow-hidden rounded-2xl border border-border bg-bg-elevated p-0 text-fg shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm"
+        className="m-auto w-[min(42rem,calc(100%-2rem))] overflow-hidden rounded-2xl border border-border bg-bg-elevated p-0 text-fg shadow-2xl shadow-shadow/25 backdrop:bg-shadow/40 backdrop:backdrop-blur-sm"
       >
         <h2 id="search-command-title" className="sr-only">
           搜索文章

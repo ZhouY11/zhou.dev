@@ -1,0 +1,824 @@
+/*
+ * Cosmic Visual System & Apple Liquid Glass Material
+ * All material colors derive from the fixed site semantic theme.
+ */
+@layer components {
+  .liquid-glass {
+    position: relative;
+    background:
+      radial-gradient(
+        420px circle at var(--glass-mx, 50%) var(--glass-my, 0%),
+        color-mix(in srgb, var(--site-brand) 14%, transparent),
+        color-mix(in srgb, var(--site-accent) 4%, transparent) 42%,
+        transparent 72%
+      ),
+      linear-gradient(
+        155deg,
+        color-mix(in srgb, var(--site-bg-muted) 78%, transparent) 0%,
+        color-mix(in srgb, var(--site-bg-elevated) 86%, transparent) 55%,
+        color-mix(in srgb, var(--site-bg-elevated) 80%, transparent) 100%
+      );
+    border: 1px solid color-mix(in srgb, var(--site-fg) 14%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--site-highlight) 20%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, var(--site-brand) 6%, transparent),
+      inset 1px 0 0 color-mix(in srgb, var(--site-highlight) 6%, transparent),
+      0 24px 56px -18px color-mix(in srgb, var(--site-shadow) 78%, transparent);
+    transition:
+      border-color 220ms var(--site-ease-material),
+      transform 260ms var(--site-ease-material),
+      box-shadow 260ms var(--site-ease-material);
+  }
+
+  .liquid-glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--site-highlight) 28%, transparent) 0%,
+      color-mix(in srgb, var(--site-brand) 10%, transparent) 38%,
+      color-mix(in srgb, var(--site-accent) 4%, transparent) 68%,
+      color-mix(in srgb, var(--site-highlight) 16%, transparent) 100%
+    );
+    -webkit-mask:
+      linear-gradient(var(--site-highlight) 0 0) content-box,
+      linear-gradient(var(--site-highlight) 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .liquid-glass:hover {
+    border-color: color-mix(in srgb, var(--site-fg) 24%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--site-highlight) 28%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, var(--site-brand) 10%, transparent),
+      0 28px 64px -18px color-mix(in srgb, var(--site-shadow) 85%, transparent);
+  }
+
+  .liquid-glass-popover {
+    background:
+      radial-gradient(
+        320px circle at var(--glass-mx, 50%) var(--glass-my, 0%),
+        color-mix(in srgb, var(--site-brand) 12%, transparent),
+        color-mix(in srgb, var(--site-accent) 3%, transparent) 45%,
+        transparent 72%
+      ),
+      linear-gradient(
+        160deg,
+        color-mix(in srgb, var(--site-bg-muted) 97%, transparent) 0%,
+        color-mix(in srgb, var(--site-bg-elevated) 98.5%, transparent) 100%
+      );
+  }
+
+  .liquid-glass-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background:
+      radial-gradient(
+        140px circle at var(--glass-mx, 50%) var(--glass-my, 50%),
+        color-mix(in srgb, var(--site-fg) 20%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--site-highlight) 11%, transparent) 0%,
+        color-mix(in srgb, var(--site-highlight) 4%, transparent) 100%
+      );
+    border: 1px solid color-mix(in srgb, var(--site-fg) 18%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--site-highlight) 28%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, var(--site-shadow) 35%, transparent),
+      0 8px 24px -8px color-mix(in srgb, var(--site-shadow) 65%, transparent);
+    color: var(--site-fg);
+    transition:
+      transform 180ms var(--site-ease-material),
+      border-color 180ms var(--site-ease-material),
+      background 180ms var(--site-ease-material);
+  }
+
+  .liquid-glass-button:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--site-fg) 34%, transparent);
+  }
+
+  .liquid-glass-button:active {
+    transform: translateY(0) scale(0.985);
+  }
+}
+
+/* Fallback cosmic background when WebGL is unavailable or initializing */
+.cosmic-fallback-canvas {
+  background:
+    radial-gradient(
+      ellipse 58% 42% at 64% 38%,
+      color-mix(in srgb, var(--site-brand) 16%, transparent) 0%,
+      color-mix(in srgb, var(--site-accent) 7%, transparent) 36%,
+      transparent 70%
+    ),
+    radial-gradient(
+      circle 16% at 66% 36%,
+      var(--site-bg) 42%,
+      color-mix(in srgb, var(--site-fg) 34%, transparent) 47%,
+      color-mix(in srgb, var(--site-brand) 12%, transparent) 56%,
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 90% 45% at 22% 84%,
+      color-mix(in srgb, var(--site-brand) 18%, transparent) 0%,
+      color-mix(in srgb, var(--site-accent) 6%, transparent) 45%,
+      transparent 75%
+    ),
+    var(--site-bg);
+}
+
+/* Instant zero-JS static cosmic afterglow backdrop for non-homepage detail & reading pages */
+.cosmic-afterglow-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--site-bg);
+  background-image:
+    radial-gradient(
+      1px 1px at 14% 22%,
+      color-mix(in srgb, var(--site-fg) 42%, transparent) 0,
+      transparent 100%
+    ),
+    radial-gradient(
+      1px 1px at 78% 18%,
+      color-mix(in srgb, var(--site-brand) 38%, transparent) 0,
+      transparent 100%
+    ),
+    radial-gradient(
+      1.5px 1.5px at 86% 62%,
+      color-mix(in srgb, var(--site-accent) 32%, transparent) 0,
+      transparent 100%
+    ),
+    radial-gradient(
+      1px 1px at 26% 74%,
+      color-mix(in srgb, var(--site-fg) 28%, transparent) 0,
+      transparent 100%
+    ),
+    radial-gradient(
+      1px 1px at 54% 12%,
+      color-mix(in srgb, var(--site-highlight) 32%, transparent) 0,
+      transparent 100%
+    ),
+    radial-gradient(
+      1px 1px at 91% 34%,
+      color-mix(in srgb, var(--site-brand) 26%, transparent) 0,
+      transparent 100%
+    ),
+    radial-gradient(
+      1px 1px at 8% 58%,
+      color-mix(in srgb, var(--site-accent) 24%, transparent) 0,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 68% 48% at 78% 18%,
+      color-mix(in srgb, var(--site-brand) 20%, transparent) 0%,
+      color-mix(in srgb, var(--site-brand) 9%, transparent) 42%,
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 64% 46% at 18% 78%,
+      color-mix(in srgb, var(--site-accent) 14%, transparent) 0%,
+      color-mix(in srgb, var(--site-accent) 6%, transparent) 46%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 52% 38% at 48% 36%,
+      color-mix(in srgb, var(--site-brand) 8%, transparent) 0%,
+      color-mix(in srgb, var(--site-brand) 3%, transparent) 50%,
+      transparent 78%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--site-bg-elevated) 45%, transparent) 0%,
+      var(--site-bg) 100%
+    );
+}
+
+/* Custom subtle range slider for ambient audio */
+input[type='range'].cosmic-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--site-fg) 18%, transparent);
+  outline: none;
+}
+
+input[type='range'].cosmic-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--site-fg);
+  border: 1px solid color-mix(in srgb, var(--site-brand) 60%, transparent);
+  cursor: pointer;
+}
+
+/* ReactBits-inspired subtle cosmic sheen & border light animations */
+@keyframes cosmic-shiny-sweep {
+  0% {
+    background-position: 180% 50%;
+  }
+  100% {
+    background-position: -80% 50%;
+  }
+}
+
+.cosmic-shiny-text {
+  background-image: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--site-fg) 88%, transparent) 0%,
+    color-mix(in srgb, var(--site-fg) 88%, transparent) 38%,
+    var(--site-highlight) 48%,
+    var(--site-brand) 54%,
+    color-mix(in srgb, var(--site-fg) 88%, transparent) 64%,
+    color-mix(in srgb, var(--site-fg) 88%, transparent) 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: cosmic-shiny-sweep 5.6s linear infinite;
+}
+
+@keyframes star-border-orbit {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.star-border-beam {
+  animation: star-border-orbit 6s linear infinite;
+}
+
+@keyframes topology-signal-drop {
+  0% {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+}
+
+.topology-pulse-dot {
+  animation: topology-signal-drop 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* ReactBits TextType blinking cursor */
+@keyframes text-type-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.18;
+  }
+}
+
+.text-type-cursor {
+  animation: text-type-blink 0.95s steps(1, end) infinite;
+}
+
+/* ReactBits GooeyNav full pill-pop & spiral droplet keyframes */
+@keyframes gooey-pill {
+  0% {
+    transform: scale(0.2);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.gooey-pill-active {
+  animation: gooey-pill 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.gooey-nav-particle,
+.gooey-nav-point {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  transform-origin: center;
+}
+
+.gooey-nav-particle {
+  margin-left: -7px;
+  margin-top: -7px;
+  animation: gooey-particle-orbit var(--time, 1200ms) cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+.gooey-nav-point {
+  background: var(--color, var(--site-fg));
+  opacity: 0;
+  animation: gooey-point-scale var(--time, 1200ms) ease 1 forwards;
+}
+
+@keyframes gooey-particle-orbit {
+  0% {
+    transform: rotate(0deg) translate(var(--start-x, 0px), var(--start-y, 0px));
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  70% {
+    transform: rotate(calc(var(--rotate, 45deg) * 0.5))
+      translate(calc(var(--end-x, 0px) * 1.3), calc(var(--end-y, 0px) * 1.3));
+    opacity: 1;
+    animation-timing-function: ease;
+  }
+  85% {
+    transform: rotate(var(--rotate, 45deg)) translate(var(--end-x, 0px), var(--end-y, 0px));
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(calc(var(--rotate, 45deg) * 1.2))
+      translate(calc(var(--end-x, 0px) * 0.5), calc(var(--end-y, 0px) * 0.5));
+    opacity: 1;
+  }
+}
+
+@keyframes gooey-point-scale {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  25% {
+    transform: scale(calc(var(--scale, 1) * 0.25));
+  }
+  38% {
+    opacity: 1;
+  }
+  65% {
+    transform: scale(var(--scale, 1));
+    opacity: 1;
+    animation-timing-function: ease;
+  }
+  85% {
+    transform: scale(var(--scale, 1));
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+/* Sci-Fi Orbital Launch CTA subtle scan & bracket pulse */
+@keyframes scifi-scan-sweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+
+.scifi-orbit-cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--site-fg) 16%, transparent) 50%,
+    transparent 100%
+  );
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.scifi-orbit-cta:hover::after {
+  animation: scifi-scan-sweep 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Hide OS cursor cleanly when ReactBits TargetCursor is active on fine-pointer desktop */
+@media (pointer: fine) {
+  body.target-cursor-active,
+  body.target-cursor-active a,
+  body.target-cursor-active button,
+  body.target-cursor-active [role='button'],
+  body.target-cursor-active [role='tab'],
+  body.target-cursor-active input[type='range'] {
+    cursor: none !important;
+  }
+}
+
+[data-site-header][data-scrolled='true'] .audio-trigger-btn,
+[data-site-header][data-scrolled='true'] .header-mobile-summary {
+  background:
+    radial-gradient(
+      140px circle at var(--glass-mx, 50%) var(--glass-my, 50%),
+      color-mix(in srgb, var(--site-fg) 20%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--site-highlight) 11%, transparent) 0%,
+      color-mix(in srgb, var(--site-highlight) 4%, transparent) 100%
+    );
+  border-color: color-mix(in srgb, var(--site-fg) 18%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--site-highlight) 28%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--site-shadow) 35%, transparent),
+    0 8px 24px -8px color-mix(in srgb, var(--site-shadow) 65%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-glass,
+  .liquid-glass-button,
+  .site-header-root,
+  .site-header-container,
+  .site-header-bar,
+  .site-header-glass-surface {
+    transition: none;
+  }
+  .cosmic-shiny-text,
+  .star-border-beam,
+  .topology-pulse-dot,
+  .text-type-cursor,
+  .gooey-pill-active,
+  .gooey-nav-particle,
+  .gooey-nav-point,
+  .scifi-orbit-cta:hover::after {
+    animation: none;
+  }
+  .cosmic-shiny-text {
+    color: var(--site-fg);
+    background-image: none;
+  }
+}
+
+/* ============================================================================
+ * Hero Responsive Cinematic Composition System
+ * Synchronized with src/scene/heroComposition.ts (A: Desktop, B: Tablet Portrait,
+ * C: Mobile Portrait, D: Short / Compressed Viewport)
+ * ============================================================================ */
+:root {
+  /* Default: Composition C — Mobile Portrait (< 768px) */
+  --hero-safe-x: 6vw;
+  --hero-top-safe: 5.25rem;
+  --hero-bottom-safe: clamp(1.35rem, 4.2svh, 2.5rem);
+  --hero-stage-height: 100svh;
+  --hero-content-max-w: 100%;
+  --hero-bio-max-w: 30rem;
+  --hero-role-size: 0.75rem;
+  --hero-title-size: clamp(26px, 8.4vw, 42px);
+  --hero-title-leading: 1.18;
+  --hero-bio-size: clamp(0.84375rem, 3.6vw, 0.96875rem);
+  --hero-gap-role: 0.55rem;
+  --hero-gap-title: 0.85rem;
+  --hero-gap-bio: 1.35rem;
+}
+
+/* Composition B — Tablet Portrait (768px+, tall / square aspect ratios) */
+@media (min-width: 768px) and (max-aspect-ratio: 105/100) {
+  :root {
+    --hero-safe-x: 7vw;
+    --hero-top-safe: 6rem;
+    --hero-bottom-safe: clamp(2.25rem, 5.5svh, 4rem);
+    --hero-stage-height: 100svh;
+    --hero-content-max-w: min(82vw, 42rem);
+    --hero-bio-max-w: 36rem;
+    --hero-role-size: clamp(0.75rem, 1.3vw, 0.9375rem);
+    --hero-title-size: clamp(2.25rem, min(5.4vw, 4.6svh), 3.75rem);
+    --hero-title-leading: 1.15;
+    --hero-bio-size: clamp(0.9375rem, 1.8vw, 1.0625rem);
+    --hero-gap-role: 0.75rem;
+    --hero-gap-title: 1.15rem;
+    --hero-gap-bio: 1.75rem;
+  }
+}
+
+/* Composition A — Desktop & Wide Landscape */
+@media (min-width: 768px) and (min-aspect-ratio: 105/100) and (min-height: 651px) {
+  :root {
+    --hero-safe-x: 8.5vw;
+    --hero-top-safe: clamp(5rem, 8.5svh, 7rem);
+    --hero-bottom-safe: clamp(2rem, 5svh, 5.25rem);
+    --hero-stage-height: 100svh;
+    --hero-content-max-w: clamp(23rem, 42vw, 44vw);
+    --hero-bio-max-w: clamp(26rem, 29vw, 35rem);
+    --hero-role-size: clamp(0.75rem, min(0.85vw, 1.4svh), 1.0625rem);
+    --hero-title-size: clamp(2.25rem, min(3.35vw, 5.9svh), 8.125rem);
+    --hero-title-leading: 1.14;
+    --hero-bio-size: clamp(0.9375rem, min(0.95vw, 1.55svh), 1.1875rem);
+    --hero-gap-role: clamp(0.65rem, 1.15svh, 1.15rem);
+    --hero-gap-title: clamp(0.9rem, 1.75svh, 1.75rem);
+    --hero-gap-bio: clamp(1.35rem, 2.75svh, 2.75rem);
+  }
+}
+
+@media (min-width: 1280px) and (min-aspect-ratio: 105/100) and (min-height: 651px) {
+  :root {
+    --hero-safe-x: 10vw;
+    --hero-content-max-w: clamp(26rem, 40.5vw, 42vw);
+  }
+}
+
+/* Composition D — Short & Compressed Viewports (must follow A/B/C in cascade) */
+@media (max-height: 559px), (min-width: 768px) and (max-height: 650px) {
+  :root {
+    --hero-safe-x: clamp(1.5rem, 7vw, 8vw);
+    --hero-top-safe: clamp(4.25rem, 11svh, 5rem);
+    --hero-bottom-safe: clamp(1rem, 3.2svh, 1.85rem);
+    --hero-stage-height: auto;
+    --hero-content-max-w: clamp(20rem, 46vw, 36rem);
+    --hero-bio-max-w: clamp(20rem, 42vw, 32rem);
+    --hero-role-size: 0.75rem;
+    --hero-title-size: clamp(1.375rem, min(3vw, 5.6svh), 2.45rem);
+    --hero-title-leading: 1.14;
+    --hero-bio-size: clamp(0.8125rem, min(1.05vw, 2.15svh), 0.9375rem);
+    --hero-gap-role: 0.4rem;
+    --hero-gap-title: 0.55rem;
+    --hero-gap-bio: 0.85rem;
+  }
+}
+
+/* Narrow / compact portrait mobile (< 375px or height <= 660px): prevent BH overlap & mid-word breaks */
+@media (max-width: 767px) and (min-height: 560px) and (max-height: 660px) {
+  :root {
+    --hero-top-safe: max(45svh, 15.5rem);
+    --hero-bottom-safe: 1.15rem;
+    --hero-stage-height: auto;
+    --hero-gap-role: 0.35rem;
+    --hero-gap-title: 0.55rem;
+    --hero-gap-bio: 0.9rem;
+  }
+}
+
+@media (max-width: 374px) and (min-height: 560px) {
+  :root {
+    --hero-title-size: clamp(24px, 7.6vw, 30px);
+    --hero-bio-size: 0.8125rem;
+  }
+}
+
+/* Top navigation bar: strictly interpolatable max-width, padding, height, and fading glass surface */
+.site-header-root {
+  transform: translate3d(0, 0, 0);
+  transition: transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.site-header-root[data-scrolled='true'] {
+  transform: translate3d(0, 2px, 0);
+}
+
+.site-header-container {
+  width: 100%;
+  margin-inline: auto;
+  transition: max-width 480ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.site-header-root[data-home-header='true']:not([data-scrolled='true']) .site-header-container {
+  max-width: calc(100vw - 2 * var(--hero-safe-x));
+}
+
+.site-header-root[data-home-header='false']:not([data-scrolled='true']) .site-header-container {
+  max-width: min(72rem, calc(100vw - 2rem));
+}
+
+.site-header-root[data-scrolled='true'] .site-header-container {
+  max-width: min(64rem, calc(100vw - 2rem));
+}
+
+@media (min-width: 640px) {
+  .site-header-root[data-home-header='false']:not([data-scrolled='true']) .site-header-container {
+    max-width: min(72rem, calc(100vw - 3rem));
+  }
+
+  .site-header-root[data-scrolled='true'] .site-header-container {
+    max-width: min(64rem, calc(100vw - 3rem));
+  }
+}
+
+.site-header-bar {
+  position: relative;
+  height: 4rem;
+  transition:
+    height 480ms cubic-bezier(0.16, 1, 0.3, 1),
+    padding-inline 480ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 640px) {
+  .site-header-bar {
+    height: 4.375rem;
+  }
+}
+
+.site-header-root[data-home-header='true']:not([data-scrolled='true']) .site-header-bar {
+  padding-inline: 0px;
+}
+
+.site-header-root[data-home-header='false']:not([data-scrolled='true']) .site-header-bar {
+  padding-inline: 0.25rem;
+}
+
+@media (min-width: 640px) {
+  .site-header-root[data-home-header='false']:not([data-scrolled='true']) .site-header-bar {
+    padding-inline: 0.5rem;
+  }
+}
+
+.site-header-root[data-scrolled='true'] .site-header-bar {
+  height: 3.75rem;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 640px) {
+  .site-header-root[data-scrolled='true'] .site-header-bar {
+    height: 4rem;
+    padding-inline: 1.5rem;
+  }
+}
+
+.site-header-bar > .site-header-glass-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.992);
+  transition:
+    opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.site-header-root[data-scrolled='true'] .site-header-bar > .site-header-glass-surface {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hero-stage-frame {
+  min-height: 100svh;
+  height: var(--hero-stage-height);
+  padding-inline: var(--hero-safe-x);
+  padding-top: var(--hero-top-safe);
+  padding-bottom: var(--hero-bottom-safe);
+}
+
+.hero-editorial-scrim {
+  position: absolute;
+  inset: 0;
+  will-change: opacity;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--site-bg) 42%, transparent) 0%,
+    transparent 17%,
+    transparent 44%,
+    color-mix(in srgb, var(--site-bg) 82%, transparent) 100%
+  );
+}
+
+@media (min-width: 768px) and (min-aspect-ratio: 105/100) {
+  .hero-editorial-scrim {
+    background:
+      radial-gradient(
+        ellipse 60% 56% at 22% 81%,
+        color-mix(in srgb, var(--site-bg) 82%, transparent) 0%,
+        color-mix(in srgb, var(--site-bg) 40%, transparent) 48%,
+        transparent 78%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--site-bg) 40%, transparent) 0%,
+        transparent 17%,
+        transparent 68%,
+        color-mix(in srgb, var(--site-bg) 54%, transparent) 100%
+      );
+  }
+}
+
+.hero-composition-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: end;
+}
+
+@media (min-width: 768px) and (min-aspect-ratio: 105/100) {
+  .hero-composition-grid {
+    grid-template-columns: minmax(0, var(--hero-content-max-w)) 1fr;
+    column-gap: clamp(1.5rem, 4vw, 5rem);
+    align-items: end;
+  }
+}
+
+.hero-editorial-column {
+  max-width: var(--hero-content-max-w);
+  transform: translate3d(0, 0, 0);
+  will-change: opacity, transform;
+  transition: none;
+}
+
+.hero-role-label {
+  font-size: var(--hero-role-size);
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  margin-bottom: var(--hero-gap-role);
+  text-shadow: 0 1px 10px color-mix(in srgb, var(--site-bg) 95%, transparent);
+}
+
+.hero-display-title {
+  font-size: var(--hero-title-size);
+  line-height: var(--hero-title-leading);
+  letter-spacing: -0.025em;
+  margin-bottom: var(--hero-gap-title);
+  text-wrap: normal;
+  text-shadow: 0 4px 28px color-mix(in srgb, var(--site-bg) 92%, transparent);
+}
+
+.hero-title-line {
+  display: block;
+}
+
+.hero-lead-bio {
+  font-size: var(--hero-bio-size);
+  line-height: 1.68;
+  max-width: var(--hero-bio-max-w);
+  margin-bottom: var(--hero-gap-bio);
+  text-shadow: 0 1px 14px color-mix(in srgb, var(--site-bg) 95%, transparent);
+}
+
+.hero-phase-hud {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.hero-phase-hud-stack {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+}
+
+@media (max-width: 767px) and (max-height: 660px) {
+  .hero-phase-hud {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (min-aspect-ratio: 105/100) {
+  .hero-phase-hud {
+    justify-self: end;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-end;
+    text-align: right;
+    gap: 0.35rem;
+  }
+
+  .hero-phase-hud-stack {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+  }
+}
+
+@media (min-width: 768px) and (max-aspect-ratio: 105/100) {
+  .hero-phase-hud {
+    justify-content: flex-start;
+    gap: 0.85rem;
+    padding-top: 0.25rem;
+  }
+}
+
+.hero-interaction-cue {
+  display: none;
+}
+
+@media (min-width: 1024px) and (min-aspect-ratio: 105/100) and (min-height: 651px) {
+  .hero-interaction-cue {
+    display: block;
+    margin-top: 0.35rem;
+  }
+}

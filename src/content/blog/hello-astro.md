@@ -1,11 +1,14 @@
 ---
-title: 为什么我开始使用 Astro 搭建个人博客
-description: 从 Vue 技术栈出发，记录 Astro 个人技术站的搭建过程。
+title: 记录 Astro 个人技术站的搭建过程。
+description: 基于 Astro 构建的个人技术博客与作品集，关注内容体验、性能、SEO 与渐进式交互。
 publishedAt: 2026-08-10
-updatedAt: 2026-08-10
+updatedAt: 2026-12-09
+category: Astro
 tags:
   - Astro
-  - Frontend
+  - TypeScript
+  - Tailwind CSS
+  - React
 featured: true
 draft: false
 comments: false
@@ -23,14 +26,8 @@ comments: false
 - 内容管理
 - 可扩展性
 
-## Astro Component
+## Astro 内容结构
 
-Astro Component 中的逻辑可以在构建阶段执行：
-
-```astro
----
-const message = 'Hello Astro';
----
-
-<h1>{message}</h1>
-```
+- Astro-first 与 zero-JavaScript-by-default 架构
+- Content Collection 驱动的博客内容系统
+- 渐进式 React Islands 交互模型

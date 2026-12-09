@@ -1,29 +1,36 @@
-<section class="border-t border-border">
-  <div class="mx-auto w-full max-w-6xl px-6 py-20 sm:px-8 sm:py-28 lg:px-10">
-    <div
-      class="relative isolate overflow-hidden rounded-3xl border border-border bg-bg-elevated px-6 py-12 sm:px-10 sm:py-16 lg:px-14"
-    >
-      <p class="text-sm text-fg-subtle">Keep building.</p>
+---
+import BlurText from '../reactbits/BlurText';
+import DecryptedText from '../reactbits/DecryptedText';
+import ReturnToOriginButton from './ReturnToOriginButton';
+---
 
-      <h2 class="mt-4 max-w-3xl text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
-        继续记录真实问题， 也继续构建值得长期维护的东西。
-      </h2>
+<section
+  id="horizon"
+  aria-labelledby="horizon-heading"
+  class="relative z-10 pt-24 pb-16 sm:pt-32 sm:pb-24"
+  data-interactive-ui="true"
+>
+  <div class="mx-auto max-w-5xl px-5 sm:px-8">
+    <div class="mx-auto mb-14 max-w-3xl text-center">
+      <p class="font-mono-tabular mb-5 text-xs text-fg-subtle">
+        <DecryptedText client:load text="Keep building" />
+      </p>
+      <BlurText
+        client:load
+        as="h2"
+        id="horizon-heading"
+        text="持续构建，也持续记录。"
+        className="mb-5 font-heading text-2xl leading-snug font-semibold tracking-tight text-fg drop-shadow-[0_2px_18px_color-mix(in_srgb,_var(--site-bg)_85%,_transparent)] sm:text-4xl md:text-[2.75rem]"
+      />
+      <p
+        class="mx-auto max-w-2xl text-sm leading-relaxed text-fg-secondary drop-shadow-[0_2px_16px_color-mix(in_srgb,_var(--site-bg)_95%,_transparent)] sm:text-base"
+      >
+        与其追逐每一个新技术，我更关注技术背后的问题、设计取舍，以及它最终是否真正改善产品和开发体验。继续记录真实问题，也继续构建值得长期维护的东西。
+      </p>
+    </div>
 
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a
-          href="/blog"
-          class="inline-flex min-h-11 items-center rounded-full focus-ring bg-fg px-5 py-2.5 text-sm font-medium text-bg"
-        >
-          阅读博客
-        </a>
-
-        <a
-          href="/about"
-          class="inline-flex min-h-11 items-center rounded-full border focus-ring border-border px-5 py-2.5 text-sm font-medium text-fg-muted hover:text-fg"
-        >
-          关于我
-        </a>
-      </div>
+    <div class="flex justify-center">
+      <ReturnToOriginButton client:idle />
     </div>
   </div>
 </section>

@@ -1,0 +1,21 @@
+---
+import type { WorkSummary } from '@/types/work';
+
+import WorkCard from '../works/WorkCard';
+
+interface Props {
+  works: WorkSummary[];
+}
+
+const { works } = Astro.props;
+---
+
+<section
+  id="works"
+  aria-labelledby="works-heading"
+  class="relative z-10 pt-20 pb-12 sm:pt-24"
+  data-horizon-anchor="true"
+  data-interactive-ui="true"
+>
+  <WorkCard client:load works={works} />
+</section>

@@ -1,0 +1,39 @@
+/* Fixed dark theme. Shared UI color and typography values live only here.
+ * Keep leaf colors as six-digit sRGB hex for the Canvas and build-time OG bridges.
+ */
+:root {
+  /* Deep-space surface hierarchy */
+  --site-bg: #030308;
+  --site-bg-elevated: #090a14;
+  --site-bg-muted: #111328;
+
+  /* Reading hierarchy, consolidated from the homepage palette */
+  --site-fg: #f6f4ff;
+  --site-fg-secondary: #d3cee8;
+  --site-fg-muted: #b9b5cf;
+  --site-fg-subtle: #9c97b5;
+  --site-fg-inverse: #05050a;
+
+  --site-brand: #c4b5fd;
+  --site-brand-foreground: var(--site-fg-inverse);
+  --site-brand-soft: color-mix(in srgb, var(--site-brand) 10%, transparent);
+  --site-accent: #9fb8ff;
+  --site-highlight: #ffffff;
+  --site-shadow: #000000;
+  --site-destructive: #fca5a5;
+
+  --site-border: color-mix(in srgb, var(--site-fg) 12%, transparent);
+  --site-border-strong: color-mix(in srgb, var(--site-fg) 24%, transparent);
+  --site-input: color-mix(in srgb, var(--site-fg) 15%, transparent);
+  --site-ring: var(--site-brand);
+
+  /* Preserve the original Inter and system monospace typography. */
+  --site-font-sans: 'Inter Variable', sans-serif;
+  --site-font-heading: var(--site-font-sans);
+  --site-font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+    monospace;
+
+  --site-radius: 0.625rem;
+  --site-ease-material: cubic-bezier(0.16, 1, 0.3, 1);
+}

@@ -1,25 +1,25 @@
 ---
-import AboutTeaser from '@/components/home/AboutTeaser.astro';
+import BlackHoleStage from '@/components/home/BlackHoleStage';
 import ClosingCTA from '@/components/home/ClosingCTA.astro';
 import Hero from '@/components/home/Hero.astro';
 import SelectedProjects from '@/components/home/SelectedProjects.astro';
+import SelectedWorks from '@/components/home/SelectedWorks.astro';
 import SelectedWriting from '@/components/home/SelectedWriting.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getFeaturedPosts } from '@/lib/blog';
 import { getFeaturedProjects } from '@/lib/projects';
+import { getFeaturedWorks } from '@/lib/works';
 
 const featuredPosts = await getFeaturedPosts(3);
+const featuredWorks = await getFeaturedWorks(3);
 const featuredProjects = await getFeaturedProjects(3);
 ---
 
 <BaseLayout>
+  <BlackHoleStage slot="backdrop" client:load mode="full" />
   <Hero />
-
+  <SelectedWorks works={featuredWorks} />
   <SelectedProjects projects={featuredProjects} />
-
   <SelectedWriting posts={featuredPosts} />
-
-  <AboutTeaser />
-
   <ClosingCTA />
 </BaseLayout>

@@ -45,35 +45,6 @@ const isProductionBuild = import.meta.env.PROD;
 
   const GISCUS_SCRIPT_URL = `${GISCUS_ORIGIN}/client.js`;
 
-  function resolveCommentsTheme() {
-    const theme = document.documentElement.dataset.theme;
-
-    if (theme === 'light' || theme === 'dark') {
-      return theme;
-    }
-
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }
-
-  function sendTheme(root: HTMLElement) {
-    const frame = root.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
-
-    if (!frame?.contentWindow) {
-      return;
-    }
-
-    frame.contentWindow.postMessage(
-      {
-        giscus: {
-          setConfig: {
-            theme: resolveCommentsTheme(),
-          },
-        },
-      },
-      GISCUS_ORIGIN,
-    );
-  }
-
   function loadGiscus(root: HTMLElement) {
     if (root.dataset.giscusLoaded === 'true') {
       return;
@@ -109,7 +80,7 @@ const isProductionBuild = import.meta.env.PROD;
 
     script.setAttribute('data-input-position', 'top');
 
-    script.setAttribute('data-theme', resolveCommentsTheme());
+    script.setAttribute('data-theme', 'dark');
 
     script.setAttribute('data-lang', 'zh-CN');
 
@@ -139,15 +110,6 @@ const isProductionBuild = import.meta.env.PROD;
     );
 
     loadObserver.observe(root);
-
-    const themeObserver = new MutationObserver(() => {
-      sendTheme(root);
-    });
-
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    });
   }
 
   const commentRoots = document.querySelectorAll<HTMLElement>('[data-comments-root]');

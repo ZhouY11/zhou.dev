@@ -1,7 +1,13 @@
 export const siteConfig = {
   name: 'Zhou',
 
+  brand: 'Zhou.',
+
+  author: 'Zhou',
+
   title: 'Zhou | Frontend Engineer',
+
+  role: 'Frontend Engineer · AI Builder',
 
   description: '长期专注前端架构、工程化与性能优化， 目前也在持续探索 AI Agent 的工程实践。',
 
@@ -27,6 +33,15 @@ export const siteConfig = {
   ],
 
   links: {
+    website: 'https://zhoudev.com/',
     github: 'https://github.com/ZhouY11',
+    rss: 'https://zhoudev.com/rss.xml',
+  },
+
+  icp: {
+    miit: '浙ICP备2026070646号-1',
+    miitUrl: 'https://beian.miit.gov.cn/',
+    police: '浙公网安备33011002020479号',
+    policeUrl: 'https://beian.mps.gov.cn/#/query/webSearch?code=33011002020479',
   },
 } as const;

@@ -1,4 +1,5 @@
 import type { BlogSeriesId } from '@/config/blog-series';
+import type { PostSummary } from '@/types/blog';
 
 import { getCollection } from 'astro:content';
 
@@ -11,6 +12,22 @@ import {
   filterPostsByTag,
 } from '@/lib/blog-taxonomy';
 
+function toPostSummary(
+  blog: Awaited<ReturnType<typeof getCollection<'blog'>>>[number],
+): PostSummary {
+  const { id, data } = blog;
+
+  return {
+    id,
+    title: data.title,
+    description: data.description,
+    category: data.category,
+    tags: data.tags,
+    publishedAt: data.publishedAt,
+    href: `/blog/${id}`,
+  };
+}
+
 export async function getPublishedPosts() {
   const posts = await getCollection('blog', ({ data }) => {
     return !data.draft;
@@ -19,10 +36,13 @@ export async function getPublishedPosts() {
   return posts.sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
 }
 
-export async function getFeaturedPosts(limit = 3) {
+export async function getFeaturedPosts(limit = 3): Promise<PostSummary[]> {
   const posts = await getPublishedPosts();
 
-  return posts.filter(({ data }) => data.featured).slice(0, limit);
+  return posts
+    .filter(({ data }) => data.featured)
+    .slice(0, limit)
+    .map(toPostSummary);
 }
 
 export async function getBlogTags() {

@@ -1,0 +1,82 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+interface Props {
+  work: CollectionEntry<'works'>;
+
+  ogImage?: string;
+}
+
+const { work, ogImage } = Astro.props;
+---
+
+<BaseLayout
+  title={work.data.title}
+  description={work.data.description}
+  type="article"
+  ogImage={ogImage}
+  ogImageAlt={`${work.data.title} 的作品分享预览图`}
+>
+  <article class="mx-auto max-w-3xl px-6 py-24">
+    <header class="mb-14">
+      <a
+        href="/"
+        class="mb-8 inline-flex items-center gap-2 text-xs text-fg-muted transition-colors hover:text-fg"
+      >
+        <span aria-hidden="true">←</span>
+        <span>返回主页</span>
+      </a>
+
+      <div class="font-mono-tabular mb-3 flex flex-wrap items-center gap-2 text-xs text-fg-subtle">
+        <span>{work.data.year}</span>
+        <span aria-hidden="true">·</span>
+        <span>{work.data.role}</span>
+      </div>
+
+      <h1 class="mb-4 font-heading text-3xl font-semibold tracking-tight text-fg sm:text-5xl">
+        {work.data.title}
+      </h1>
+      <p class="mb-10 max-w-2xl text-lg text-brand">
+        {work.data.subtitle}
+      </p>
+
+      <div
+        class="mb-12 overflow-hidden rounded-2xl border border-highlight/15 bg-bg-elevated shadow-[0_28px_72px_-20px_color-mix(in_srgb,_var(--site-shadow)_85%,_transparent)]"
+      >
+        <img
+          src={work.data.cover.src}
+          alt={work.data.coverAlt}
+          referrerpolicy="no-referrer"
+          class="block aspect-video w-full object-cover"
+        />
+      </div>
+
+      <div class="border-t border-highlight/10 pt-10">
+        <div class="space-y-6 md:col-span-8">
+          <h2 class="font-heading text-xl font-semibold text-fg">项目概述</h2>
+          <p class="text-base leading-relaxed text-fg-secondary">
+            {work.data.description}
+          </p>
+
+          <h2 class="pt-4 font-heading text-xl font-semibold text-fg">架构设计与演进思路</h2>
+          <p class="text-base leading-relaxed text-fg-secondary">
+            {work.data.overview}
+          </p>
+
+          <h2 class="pt-4 font-heading text-xl font-semibold text-fg">核心工程实践</h2>
+          <ul class="space-y-3 text-sm text-fg-muted sm:text-base">
+            {work.data.highlights.map((item) => <li class="leading-relaxed">· {item}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <div
+        class="prose max-w-none prose-headings:scroll-mt-24 prose-a:text-brand prose-pre:border prose-pre:border-border"
+      >
+        <slot />
+      </div>
+    </header>
+  </article>
+</BaseLayout>

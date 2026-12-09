@@ -1,0 +1,27 @@
+---
+import { getCollection, render } from 'astro:content';
+
+import WorkDetailLayout from '@/layouts/WorkDetailLayout.astro';
+
+export async function getStaticPaths() {
+  const works = await getCollection('works', ({ data }) => !data.draft);
+
+  return works.map((work) => ({
+    params: {
+      id: work.id,
+    },
+
+    props: {
+      work,
+    },
+  }));
+}
+
+const { work } = Astro.props;
+
+const { Content } = await render(work);
+---
+
+<WorkDetailLayout work={work} ogImage={`/og/works/${work.id}.png`}>
+  <Content />
+</WorkDetailLayout>

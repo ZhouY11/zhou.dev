@@ -1,10 +1,18 @@
 # Zhou.dev Project Context
 
-Last updated: 2026-08-18
+Last updated: 2026-12-09 (visual/theme decision; deployment status below is unchanged)
 
 ## Current State
 
 Zhou.dev is an Astro-based personal technical blog and portfolio. The site is Chinese-first and uses React only for justified interactive islands.
+
+Current visual product decision:
+
+- The black-hole homepage defines the visual direction for the entire site.
+- All routes use a fixed dark theme; there is no theme switcher or system/light mode.
+- The deep-space backgrounds, lavender brand color, and ice-blue accents from the homepage replace the former Zinc color baseline.
+- Original Inter typography and the Luma component language remain the baseline.
+- Shared UI colors and fonts have one source: `--site-*` semantic tokens in `src/styles/tokens.css`.
 
 Current production:
 

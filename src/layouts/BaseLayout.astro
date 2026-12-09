@@ -3,11 +3,12 @@ import Analytics from '@vercel/analytics/astro';
 
 import Footer from '@/components/layout/Footer.astro';
 import Header from '@/components/layout/Header.astro';
+import TargetCursor from '@/components/reactbits/TargetCursor';
 import SEO from '@/components/seo/SEO.astro';
 
 import { siteConfig } from '../config/site';
 
-import '../styles/global.css';
+import '@/styles/global.css';
 
 interface Props {
   title?: string;
@@ -27,7 +28,7 @@ const isVercel = import.meta.env.DEPLOY_PLATFORM === 'vercel';
 ---
 
 <!doctype html>
-<html lang={siteConfig.locale} data-theme="dark" data-theme-preference="system">
+<html lang={siteConfig.locale} data-theme="dark">
   <head>
     <meta charset="UTF-8" />
 
@@ -35,7 +36,7 @@ const isVercel = import.meta.env.DEPLOY_PLATFORM === 'vercel';
 
     <meta name="generator" content={Astro.generator} />
 
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
 
     <SEO
       title={title}
@@ -53,52 +54,42 @@ const isVercel = import.meta.env.DEPLOY_PLATFORM === 'vercel';
     <link rel="icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <script is:inline>
-      (() => {
-        const root = document.documentElement;
-
-        let preference = 'system';
-
-        try {
-          const storedTheme = localStorage.getItem('theme');
-
-          if (storedTheme === 'light' || storedTheme === 'dark') {
-            preference = storedTheme;
-          }
-        } catch {
-          /* empty */
-        }
-
-        const resolvedTheme =
-          preference === 'system'
-            ? window.matchMedia('(prefers-color-scheme: dark)').matches
-              ? 'dark'
-              : 'light'
-            : preference;
-
-        root.dataset.theme = resolvedTheme;
-        root.dataset.themePreference = preference;
-        root.style.colorScheme = resolvedTheme;
-      })();
-    </script>
-
     {isVercel && <Analytics />}
+
+    <noscript>
+      <style>
+        main [style*='opacity:0'],
+        main [style*='opacity: 0'] {
+          opacity: 1 !important;
+          filter: none !important;
+          transform: none !important;
+        }
+        .cosmic-fallback-canvas {
+          display: block !important;
+        }
+      </style>
+    </noscript>
   </head>
 
   <body>
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-black"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:rounded-lg focus:bg-fg focus:px-4 focus:py-2 focus:text-fg-inverse"
     >
       跳转到主要内容
     </a>
+    <TargetCursor client:media="(pointer: fine)" cornerSize={10} hoverDuration={0.22} parallaxOn />
+
+    <slot name="backdrop">
+      <div class="cosmic-afterglow-backdrop" aria-hidden="true"></div>
+    </slot>
 
     <Header />
-
-    <main id="main-content">
+    <main id="main-content" tabindex="-1" class="relative z-10 focus:outline-none">
       <slot />
     </main>
-
     <Footer />
+
+
   </body>
 </html>
