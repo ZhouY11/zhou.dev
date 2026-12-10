@@ -42,6 +42,7 @@ import {
   stepRipples,
   trySpawnRipple,
 } from '@/scene/timeline';
+import { readBrowserTouchChromeFlag, resolveNextViewportDimensions } from '@/scene/viewport-lock';
 
 interface BlackHoleStageProps {
   mode?: 'full' | 'serene';
@@ -75,6 +76,7 @@ function detectSoftwareGl(): boolean {
 }
 
 export default function BlackHoleStage({ mode = 'full', onPhaseUpdate }: BlackHoleStageProps) {
+  const viewportRef = useRef<HTMLDivElement | null>(null);
   const mountRef = useRef<HTMLDivElement | null>(null);
   const transitOverlayRef = useRef<HTMLDivElement | null>(null);
   const phaseCallbackRef = useRef(onPhaseUpdate);
@@ -86,11 +88,21 @@ export default function BlackHoleStage({ mode = 'full', onPhaseUpdate }: BlackHo
 
   useEffect(() => {
     const container = mountRef.current;
+    const viewportRoot = viewportRef.current;
     if (!container) return;
 
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const readMeasuredViewport = () => ({
+      width: Math.max(Math.round(viewportRoot?.clientWidth || window.innerWidth), 1),
+      height: Math.max(Math.round(viewportRoot?.clientHeight || window.innerHeight), 1),
+    });
+
+    const initialViewport = readMeasuredViewport();
+    let viewportWidth = initialViewport.width;
+    let viewportHeight = initialViewport.height;
 
     const isSoftwareGl = detectSoftwareGl();
     const forcedTier =
@@ -119,7 +131,7 @@ export default function BlackHoleStage({ mode = 'full', onPhaseUpdate }: BlackHo
 
     const dpr = computeEffectiveDpr(currentBudget);
     renderer.setPixelRatio(dpr);
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(viewportWidth, viewportHeight, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
@@ -138,7 +150,7 @@ export default function BlackHoleStage({ mode = 'full', onPhaseUpdate }: BlackHo
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
       44,
-      window.innerWidth / Math.max(window.innerHeight, 1),
+      viewportWidth / Math.max(viewportHeight, 1),
       0.1,
       120,
     );
@@ -160,7 +172,7 @@ export default function BlackHoleStage({ mode = 'full', onPhaseUpdate }: BlackHo
     // 1. Gravitational Lensing Sky & Starfield Backdrop
     const skyUniforms = {
       uTime: { value: 0 },
-      uResolution: { value: new THREE.Vector2(window.innerWidth * dpr, window.innerHeight * dpr) },
+      uResolution: { value: new THREE.Vector2(viewportWidth * dpr, viewportHeight * dpr) },
       uBhScreenPos: { value: new THREE.Vector2(0.64, 0.56) },
       uBhScreenRadius: { value: 0.14 },
       uLensingStrength: { value: 0.45 },
@@ -460,10 +472,10 @@ export default function BlackHoleStage({ mode = 'full', onPhaseUpdate }: BlackHo
       }
 
       const nextDpr = computeEffectiveDpr(budget);
-      const w = window.innerWidth;
-      const h = Math.max(window.innerHeight, 1);
+      const w = viewportWidth;
+      const h = Math.max(viewportHeight, 1);
       renderer.setPixelRatio(nextDpr);
-      renderer.setSize(w, h);
+      renderer.setSize(w, h, false);
       skyUniforms.uResolution.value.set(w * nextDpr, h * nextDpr);
       cosmicUniforms.uPixelRatio.value = nextDpr;
       pulseMat.uniforms.uPixelRatio.value = nextDpr;
@@ -496,7 +508,7 @@ export default function BlackHoleStage({ mode = 'full', onPhaseUpdate }: BlackHo
 
     const refreshScrollBounds = () => {
       const scrollHeight = document.documentElement.scrollHeight;
-      const innerHeight = Math.max(window.innerHeight, 1);
+      const innerHeight = Math.max(viewportHeight, 1);
       if (scrollHeight === cachedScrollHeight && innerHeight === cachedInnerHeight) return;
       cachedScrollHeight = scrollHeight;
       cachedInnerHeight = innerHeight;
@@ -586,9 +598,18 @@ export default function BlackHoleStage({ mode = 'full', onPhaseUpdate }: BlackHo
       }
     };
 
+    const computeCanvasNdc = (clientX: number, clientY: number) => {
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(rect.width, viewportWidth, 1);
+      const h = Math.max(rect.height, viewportHeight, 1);
+      return {
+        nx: ((clientX - rect.left) / w) * 2 - 1,
+        ny: -(((clientY - rect.top) / h) * 2 - 1),
+      };
+    };
+
     const onPointerMove = (e: PointerEvent) => {
-      const nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
-      const ny = -((e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1);
+      const { nx, ny } = computeCanvasNdc(e.clientX, e.clientY);
       const speed = Math.hypot(nx - targetMouseX, ny - targetMouseY);
       targetMouseX = nx;
       targetMouseY = ny;
@@ -607,8 +628,7 @@ export default function BlackHoleStage({ mode = 'full', onPhaseUpdate }: BlackHo
       // Only trigger concurrent localized ripples & orbital sparks while black hole is active
       if (smoothedScrollProgress > 0.44) return;
 
-      const nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
-      const ny = -((e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1);
+      const { nx, ny } = computeCanvasNdc(e.clientX, e.clientY);
       const activePool = ripplePool.slice(0, activeRippleCap);
       const spawnRes = trySpawnRipple(activePool, nx, ny, performance.now(), lastRippleSpawnMs);
       if (!spawnRes.spawned) return;
@@ -640,19 +660,34 @@ export default function BlackHoleStage({ mode = 'full', onPhaseUpdate }: BlackHo
       spaceAudioEngine.triggerPulseChime();
     };
 
+    let orientationSyncTimer = 0;
+
     const onResize = () => {
-      const w = window.innerWidth;
-      const h = Math.max(window.innerHeight, 1);
+      const next = resolveNextViewportDimensions(
+        { width: viewportWidth, height: viewportHeight },
+        readMeasuredViewport(),
+        readBrowserTouchChromeFlag(),
+      );
+      if (!next.changed) return;
+
+      viewportWidth = next.width;
+      viewportHeight = next.height;
       const curDpr = computeEffectiveDpr(currentBudget);
       renderer.setPixelRatio(curDpr);
-      renderer.setSize(w, h);
-      camera.aspect = w / h;
+      renderer.setSize(viewportWidth, viewportHeight, false);
+      camera.aspect = viewportWidth / Math.max(viewportHeight, 1);
       camera.updateProjectionMatrix();
-      skyUniforms.uResolution.value.set(w * curDpr, h * curDpr);
+      skyUniforms.uResolution.value.set(viewportWidth * curDpr, viewportHeight * curDpr);
       cosmicUniforms.uPixelRatio.value = curDpr;
       pulseMat.uniforms.uPixelRatio.value = curDpr;
       cachedScrollHeight = 0;
       updateScrollTarget();
+    };
+
+    const onOrientationChange = () => {
+      onResize();
+      window.clearTimeout(orientationSyncTimer);
+      orientationSyncTimer = window.setTimeout(onResize, 140);
     };
 
     let frameId = 0;
@@ -739,6 +774,7 @@ export default function BlackHoleStage({ mode = 'full', onPhaseUpdate }: BlackHo
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('click', onCanvasInteract);
     window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onOrientationChange);
     window.addEventListener('blackhole:return-to-origin', onReturnToOrigin);
     document.addEventListener('visibilitychange', onVisibilityChange);
     canvas.addEventListener('webglcontextlost', onContextLost);
@@ -935,8 +971,8 @@ export default function BlackHoleStage({ mode = 'full', onPhaseUpdate }: BlackHo
 
       // Update Camera: upper-right diagonal on desktop, centered upper-frame on tablet/mobile
       const framing = computeHeroViewportFraming(
-        window.innerWidth,
-        window.innerHeight,
+        viewportWidth,
+        viewportHeight,
         mode === 'serene' ? 0.85 : narrative.progress,
         visualCfg.coreHorizon.shadowRadius,
       );
@@ -1090,10 +1126,12 @@ export default function BlackHoleStage({ mode = 'full', onPhaseUpdate }: BlackHo
     return () => {
       disposed = true;
       stopLoop();
+      window.clearTimeout(orientationSyncTimer);
       window.removeEventListener('scroll', updateScrollTarget);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('click', onCanvasInteract);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onOrientationChange);
       window.removeEventListener('blackhole:return-to-origin', onReturnToOrigin);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       canvas.removeEventListener('webglcontextlost', onContextLost);
@@ -1126,10 +1164,7 @@ export default function BlackHoleStage({ mode = 'full', onPhaseUpdate }: BlackHo
   }, [mode]);
 
   return (
-    <div
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
-      aria-hidden="true"
-    >
+    <div ref={viewportRef} className="black-hole-stage-viewport" aria-hidden="true">
       <div
         ref={mountRef}
         className={`h-full w-full ${webglFailed ? 'cosmic-fallback-canvas' : ''}`}
