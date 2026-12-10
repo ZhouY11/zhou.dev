@@ -10,6 +10,7 @@ import {
   damp,
   type WorkSpatialTransform,
 } from '@/scene/timeline';
+import { readBrowserTouchChromeFlag, resolveNextViewportDimensions } from '@/scene/viewport-lock';
 
 import BlurText from '../reactbits/BlurText';
 import DecryptedText from '../reactbits/DecryptedText';
@@ -27,9 +28,9 @@ interface SlotRefs {
 interface Props {
   works: WorkSummary[];
 }
-
 export default function WorkCard({ works }: Props) {
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const stableViewportRef = useRef({ width: 1440, height: 900 });
   const [activeIndex, setActiveIndex] = useState(0);
   const wakeTickerRef = useRef<() => void>(() => {});
 
@@ -57,7 +58,7 @@ export default function WorkCard({ works }: Props) {
     }
 
     const rect = stageEl.getBoundingClientRect();
-    const vh = Math.max(window.innerHeight, 1);
+    const vh = Math.max(stableViewportRef.current.height || window.innerHeight, 1);
     const rectTop0 = rect.top + window.scrollY;
     const startY = vh * 0.45;
     const endY = -Math.max(rect.height - vh, vh);
@@ -75,12 +76,33 @@ export default function WorkCard({ works }: Props) {
     const stageEl = stageRef.current;
     if (!stageEl) return;
 
+    for (let i = 0; i < works.length; i++) {
+      if (!slotRefs.current[i]) {
+        slotRefs.current[i] = {
+          article: null,
+          visual: null,
+          panel: null,
+          tilt: { rx: 0, ry: 0 },
+          targetTilt: { rx: 0, ry: 0 },
+          latestTf: null,
+        };
+      }
+    }
+    if (slotRefs.current.length > works.length) {
+      slotRefs.current.length = works.length;
+    }
+
+    stableViewportRef.current = {
+      width: Math.max(Math.round(window.innerWidth), 1),
+      height: Math.max(Math.round(window.innerHeight), 1),
+    };
+
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isNarrow = () => window.innerWidth < 768;
+    const isNarrow = () => stableViewportRef.current.width < 768;
 
     const computeRawStageProgress = () => {
       const rect = stageEl.getBoundingClientRect();
-      const vh = Math.max(window.innerHeight, 1);
+      const vh = Math.max(stableViewportRef.current.height, 1);
       // Enter smoothly as stage enters upper half, finish cleanly at sticky runway tail
       const startY = vh * 0.45;
       const endY = -Math.max(rect.height - vh, vh);
@@ -206,6 +228,13 @@ export default function WorkCard({ works }: Props) {
     };
 
     const onResize = () => {
+      const next = resolveNextViewportDimensions(
+        stableViewportRef.current,
+        { width: window.innerWidth, height: window.innerHeight },
+        readBrowserTouchChromeFlag(),
+      );
+      if (!next.changed) return;
+      stableViewportRef.current = { width: next.width, height: next.height };
       targetProgress = computeRawStageProgress();
       smoothProgress = targetProgress;
       renderSlots(smoothProgress);
@@ -224,11 +253,12 @@ export default function WorkCard({ works }: Props) {
   if (works.length === 0) return null;
 
   return (
+    /* Unified Continuous Exhibition Runway */
     <div
       ref={stageRef}
-      className={`relative ${works.length <= 1 ? 'md:h-[185vh]' : 'md:h-[380vh]'}`}
+      className={`relative ${works.length <= 1 ? 'md:h-[185svh]' : 'md:h-[380svh]'}`}
     >
-      <div className="md:sticky md:top-0 md:flex md:h-screen md:flex-col md:justify-between md:overflow-x-clip md:pt-20 md:pb-6">
+      <div className="md:sticky md:top-0 md:flex md:h-svh md:flex-col md:justify-between md:overflow-x-clip md:pt-20 md:pb-6">
         {/* Header pinned cleanly inside the top of the sticky stage on desktop */}
         <div className="mx-auto mb-6 flex w-full max-w-6xl shrink-0 flex-col justify-between gap-4 px-5 sm:px-8 md:mb-0 md:flex-row md:items-end">
           <div>
@@ -320,7 +350,7 @@ export default function WorkCard({ works }: Props) {
                         );
                         e.currentTarget.style.setProperty('--glass-my', `${e.clientY - box.top}px`);
                       }}
-                      className={`will-change-transform md:col-span-5 motion-reduce:md:opacity-100 ${
+                      className={`will-change-transform md:col-span-5 md:opacity-0 motion-reduce:md:opacity-100 ${
                         isVisualLeft ? 'md:order-2' : 'md:order-1'
                       }`}
                     >
@@ -357,7 +387,7 @@ export default function WorkCard({ works }: Props) {
                         <div className="mb-5 text-xs text-fg-subtle">{work.tags.join(' · ')}</div>
 
                         <div className="flex flex-wrap items-center gap-3">
-                          {work.href && (
+                          {work.website && (
                             <Magnet strength={0.15}>
                               <a
                                 href={work.website}
@@ -416,6 +446,7 @@ function WorkCardVisual({
   return (
     <div
       ref={onVisualMount}
+      data-work-part="visual"
       onPointerMove={(e) => {
         const box = e.currentTarget.getBoundingClientRect();
         const nx = (e.clientX - box.left) / Math.max(box.width, 1) - 0.5;
@@ -423,11 +454,11 @@ function WorkCardVisual({
         onTiltTargetChange(-ny * 3.2, nx * 4.2);
       }}
       onPointerLeave={() => onTiltTargetChange(0, 0)}
-      className={`will-change-transform md:col-span-7 ${
+      className={`will-change-transform md:col-span-7 md:opacity-0 motion-reduce:md:opacity-100 ${
         isVisualLeft ? 'md:order-1' : 'md:order-2'
       }`}
     >
-      <div className="relative overflow-hidden rounded-2xl border border-highlight/15 bg-bg-elevated shadow-[0_28px_72px_-22px_color-mix(in_srgb,_var(--site-shadow)_92%,_transparent)]">
+      <div className="relative overflow-hidden rounded-2xl border border-highlight/15 bg-bg-elevated shadow-[0_28px_72px_-22px_color-mix(in_srgb,var(--site-shadow)_92%,transparent)]">
         {!imgFailed ? (
           <img
             src={work.cover}

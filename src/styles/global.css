@@ -90,11 +90,11 @@ html {
 }
 
 body {
-  min-height: 100vh;
+  min-height: 100svh;
   background: var(--site-bg);
   color: var(--site-fg);
   font-synthesis: none;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1,

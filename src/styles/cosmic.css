@@ -141,7 +141,11 @@
 /* Instant zero-JS static cosmic afterglow backdrop for non-homepage detail & reading pages */
 .cosmic-afterglow-backdrop {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
   z-index: 0;
   pointer-events: none;
   background-color: var(--site-bg);
@@ -676,12 +680,26 @@ input[type='range'].cosmic-slider::-webkit-slider-thumb {
   transform: scale(1);
 }
 
+.black-hole-stage-viewport {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+}
+
 .hero-stage-frame {
   min-height: 100svh;
   height: var(--hero-stage-height);
-  padding-inline: var(--hero-safe-x);
-  padding-top: var(--hero-top-safe);
-  padding-bottom: var(--hero-bottom-safe);
+  padding-left: max(var(--hero-safe-x), env(safe-area-inset-left));
+  padding-right: max(var(--hero-safe-x), env(safe-area-inset-right));
+  padding-top: max(var(--hero-top-safe), env(safe-area-inset-top));
+  padding-bottom: max(var(--hero-bottom-safe), env(safe-area-inset-bottom));
 }
 
 .hero-editorial-scrim {
