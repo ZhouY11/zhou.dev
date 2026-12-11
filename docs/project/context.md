@@ -1,6 +1,6 @@
 # Zhou.dev Project Context
 
-Last updated: 2026-12-09 (visual/theme decision; deployment status below is unchanged)
+Last updated 2026-12-11 for the homepage interaction architecture.
 
 ## Current State
 
@@ -8,10 +8,11 @@ Zhou.dev is an Astro-based personal technical blog and portfolio. The site is Ch
 
 Current visual product decision:
 
-- The black-hole homepage defines the visual direction for the entire site.
+- The homepage is Zhou.dev's primary personal-brand surface. The black hole defines the site's visual direction and anchors the homepage effects.
+- React Bits provides expressive motion and Liquid Glass UI provides glass controls as the site's core interaction libraries. The homepage project selector (R04) is the first candidate for applying the [component architecture](./architecture.md#architecture-change--homepage-interaction-libraries-2026-12-11).
 - All routes use a fixed dark theme; there is no theme switcher or system/light mode.
 - The deep-space backgrounds, lavender brand color, and ice-blue accents from the homepage replace the former Zinc color baseline.
-- Original Inter typography and the Luma component language remain the baseline.
+- Original Inter typography remains the baseline. shadcn/ui (React Aria) and its Luma style serve lightweight controls on reading-first pages.
 - Shared UI colors and fonts have one source: `--site-*` semantic tokens in `src/styles/tokens.css`.
 
 Current production:

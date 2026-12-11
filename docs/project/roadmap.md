@@ -77,3 +77,8 @@ Key work:
 ## Future Stages
 
 Define future stages only when a real product, content, performance, or learning requirement appears. Avoid infrastructure for its own sake.
+
+### Homepage interaction architecture
+
+- The [component architecture](./architecture.md#architecture-change--homepage-interaction-libraries-2026-12-11) establishes React Bits and Liquid Glass UI as the core interaction libraries and scopes shadcn/ui (React Aria) to lightweight controls on reading-first pages.
+- R04 is pending implementation. Evaluate the [project selector's semantics and glass treatment](./architecture.md#r04--homepage-project-selector) before choosing a primitive. Use the project selector to validate keyboard, focus, fallback, and rendering behavior alongside the black-hole scene.

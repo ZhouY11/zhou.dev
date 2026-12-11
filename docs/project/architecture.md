@@ -14,14 +14,47 @@ Use Astro for:
 - SEO metadata
 - build-time data/query logic
 
-Use React only for genuine client interaction.
+Use React only where client-side state, lifecycle, or coordinated interaction warrants it. Explain **Why React?** before adding an island. CSS owns normal responsive layout.
 
-Existing justified React islands:
+Examples of justified React boundaries include:
 
-- `ProjectShowcase` — shadcn / React Aria Tabs
+- `BlackHoleStage` — Three.js lifecycle, scroll narrative, and rendering quality control
+- `ProjectShowcase` — selected project state and coordinated updates to the detail view
 - `SearchCommand` — coordinated full-text search UI
 
 Do not rewrite static Astro components into React for consistency or practice.
+
+## Component Architecture
+
+### Architecture change — homepage interaction libraries (2026-12-11)
+
+The homepage expresses Zhou.dev's personal brand through the black-hole scene, which remains the primary visual language and the center of its effects. Liquid glass controls carry that visual language into interactive surfaces, and motion supports the scene's narrative and the user's actions.
+
+- **React Bits** is a core interaction library for expressive motion and effects on brand-led surfaces. Use its React components inside justified islands. Keep static content and simple presentational effects in Astro and CSS. [React Bits](https://reactbits.dev/)
+- **Liquid Glass UI** is a core interaction library for glass controls on the homepage and other brand-led surfaces. Use it for controls where refraction and glass feedback serve the interaction. [Liquid Glass UI](https://liquidglass.onemorethink.dev/)
+- **shadcn/ui (React Aria)** serves lightweight interactions on reading-first pages, such as blog articles and project case studies. Luma remains the visual baseline for those controls. Unstyled accessibility primitives may be used on brand-led surfaces when a control needs them.
+
+Bring in individual source components as needed and adapt their styling to the shared site tokens. The shadcn CLI can copy registry source from either library. [React Bits installation](https://reactbits.dev/get-started/installation) · [Liquid Glass UI installation](https://liquidglass.onemorethink.dev/docs/installation)
+
+The migration adds source maintenance and per-component dependency review. Liquid Glass UI uses WebGL2 and ships CSS fallback behavior. Measure its hydration, main-thread and GPU costs alongside the Three.js scene on desktop and mobile. Verify readable controls and focus indicators with the CSS fallback, reduced motion, and failed enhancement. Keep core content and destination links available in Astro-rendered HTML. [Liquid Glass UI rendering and fallback](https://liquidglass.onemorethink.dev/)
+
+### R04 — Homepage project selector
+
+The current `ProjectShowcase` implements selection and keyboard navigation itself. R04 is the first candidate for applying the new component architecture. Choose the behavior primitive and glass treatment before implementing the migration.
+
+```text
+Astro Content Collection (projects)
+  → getFeaturedProjects → index.astro → SelectedProjects.astro
+  → ProjectShowcase receives ProjectSummary[]
+  → accessible selector updates the selected project ID
+  → corresponding project detail is shown and links to /projects/:id
+```
+
+Keep project queries and summary generation at build time. The React boundary owns selection and detail transitions. The semantic control owns keyboard behavior, focus, and selection announcements. Liquid Glass UI supplies the glass treatment and React Bits may enhance transitions within the island.
+
+`GlassTabs` implements a segmented control with radio-group semantics through the beta UI SDK. If the project selector retains tab-and-panel semantics, evaluate `GlassLens` on top of an accessible tabs primitive. Consider `GlassTabs` if the design explicitly adopts a segmented selector with a separate detail view. Verify the selected component's actual behavior before replacing the current control. [Liquid Glass UI Tabs](https://liquidglass.onemorethink.dev/docs/tabs)
+
+Validate with at least two projects. Check that focus enters and leaves as expected with Tab and Shift+Tab, that arrows follow the control's orientation, and that Home and End work for the tab pattern. Verify accessible names, selection announcements, and tab/panel associations where applicable. Check that transitions preserve focus and that touch, reduced motion, and the CSS fallback keep selection and project links usable.
 
 ## Theme Architecture
 
@@ -32,10 +65,10 @@ src/styles/tokens.css — --site-* semantic tokens
         ↓
 Astro / React UI, CSS materials, SVG / Canvas, build-time OG images
         ↓
-Tailwind utilities / typography and shadcn adapters
+Tailwind utilities / typography / component library styling
 ```
 
-The site semantic token layer is the source of truth. Tailwind utilities, typography variables, and shadcn variables adapt from it and must not introduce independent color values.
+The site semantic token layer is the source of truth. Tailwind utilities, typography variables, React Bits effects, Liquid Glass UI controls, and shadcn variables derive shared UI colors and fonts from it.
 
 ### Architecture change — fixed dark theme (2026-12-09)
 
