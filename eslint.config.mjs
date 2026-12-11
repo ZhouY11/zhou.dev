@@ -73,4 +73,16 @@ export default defineConfig([
       ],
     },
   },
+
+  // Preserve Liquid Glass UI registry source for upstream updates.
+  {
+    files: ['src/components/liquid-glass/**/*.{ts,tsx}'],
+    rules: {
+      'no-useless-assignment': 'off',
+      'perfectionist/sort-imports': 'off',
+      'perfectionist/sort-named-imports': 'off',
+      'prefer-const': 'off',
+      'react-hooks/refs': 'off',
+    },
+  },
 ]);

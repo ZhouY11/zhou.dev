@@ -5,3 +5,6 @@ dist
 pnpm-lock.yaml
 
 public
+
+# Liquid Glass UI registry source is kept verbatim.
+src/components/liquid-glass/
