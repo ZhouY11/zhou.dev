@@ -16,5 +16,47 @@ const { posts } = Astro.props;
   class="relative z-10 py-24 sm:py-32"
   data-interactive-ui="true"
 >
-  <PostExcerpt client:load posts={posts} />
+  <PostExcerpt client:load posts={posts}>
+    <h2
+      id="posts-heading"
+      class="font-heading text-2xl font-semibold tracking-tight text-fg sm:text-4xl"
+    >
+      思考的痕迹。
+    </h2>
+    <p class="mt-4 leading-7 text-fg-muted">
+      这里主要记录踩过的坑、工程化、性能优化，以及我正在学习的 AI Agent。
+    </p>
+  </PostExcerpt>
 </section>
+
+<script>
+  const heading = document.getElementById('posts-heading');
+  if (heading && 'IntersectionObserver' in window) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        if (!reducedMotion.matches) heading.dataset.entered = '';
+        observer.disconnect();
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(heading);
+  }
+</script>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    #posts-heading[data-entered] {
+      animation: post-heading-enter 420ms var(--site-ease-material);
+    }
+  }
+
+  @keyframes post-heading-enter {
+    from {
+      opacity: 0.88;
+      filter: blur(0.75px);
+      transform: translateY(0.25rem);
+    }
+  }
+</style>
