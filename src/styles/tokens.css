@@ -35,5 +35,7 @@
     monospace;
 
   --site-radius: 0.625rem;
+  --site-radius-panel: 1rem;
+  --site-radius-surface: 1.25rem;
   --site-ease-material: cubic-bezier(0.16, 1, 0.3, 1);
 }

@@ -354,7 +354,7 @@ export default function WorkCard({ works }: Props) {
                         isVisualLeft ? 'md:order-2' : 'md:order-1'
                       }`}
                     >
-                      <div className="liquid-glass rounded-3xl p-6 sm:p-7">
+                      <div className="liquid-glass rounded-surface p-6 sm:p-7">
                         <div className="font-mono-tabular mb-2.5 flex items-center gap-2 text-xs text-fg-muted">
                           <span>{toIndexLabel(index + 1)}</span>
                           <span aria-hidden="true">·</span>
@@ -458,7 +458,7 @@ function WorkCardVisual({
         isVisualLeft ? 'md:order-1' : 'md:order-2'
       }`}
     >
-      <div className="relative overflow-hidden rounded-2xl border border-highlight/15 bg-bg-elevated shadow-[0_28px_72px_-22px_color-mix(in_srgb,var(--site-shadow)_92%,transparent)]">
+      <div className="relative overflow-hidden rounded-surface border border-highlight/15 bg-bg-elevated shadow-[0_28px_72px_-22px_color-mix(in_srgb,var(--site-shadow)_92%,transparent)]">
         {!imgFailed ? (
           <img
             src={work.cover}

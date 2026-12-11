@@ -3,7 +3,7 @@ import Analytics from '@vercel/analytics/astro';
 
 import Footer from '@/components/layout/Footer.astro';
 import Header from '@/components/layout/Header.astro';
-import TargetCursor from '@/components/reactbits/TargetCursor';
+import SiteCursor from '@/components/layout/SiteCursor';
 import SEO from '@/components/seo/SEO.astro';
 
 import { siteConfig } from '../config/site';
@@ -78,7 +78,7 @@ const isVercel = import.meta.env.DEPLOY_PLATFORM === 'vercel';
     >
       跳转到主要内容
     </a>
-    <TargetCursor client:media="(pointer: fine)" cornerSize={10} hoverDuration={0.22} parallaxOn />
+    <SiteCursor client:media="(pointer: fine)" />
 
     <slot name="backdrop">
       <div class="cosmic-afterglow-backdrop" aria-hidden="true"></div>

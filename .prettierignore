@@ -8,3 +8,6 @@ public
 
 # Liquid Glass UI registry source is kept verbatim.
 src/components/liquid-glass/
+
+# React Bits Target Cursor registry source is kept verbatim.
+src/components/reactbits/TargetCursor.tsx

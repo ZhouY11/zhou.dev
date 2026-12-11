@@ -92,7 +92,7 @@ export default function ProjectShowcase({ projects }: Props) {
                     tabRefs.current[target.id]?.focus();
                   }
                 }}
-                className={`group relative w-full cursor-pointer overflow-hidden rounded-2xl border px-4 py-4 text-left backdrop-blur-md transition-colors duration-200 sm:px-5 sm:py-4 ${
+                className={`group relative w-full cursor-pointer overflow-hidden rounded-panel border px-4 py-4 text-left backdrop-blur-md transition-colors duration-200 sm:px-5 sm:py-4 ${
                   isSelected
                     ? 'border-brand/50 bg-highlight/8 shadow-[0_0_28px_-10px_color-mix(in_srgb,_var(--site-brand)_38%,_transparent)]'
                     : 'border-highlight/10 bg-highlight/2 hover:border-highlight/25 hover:hover:bg-highlight/4'
@@ -150,7 +150,7 @@ export default function ProjectShowcase({ projects }: Props) {
         {/* Right: Active Project Summary Detail Stage */}
         <div className="lg:col-span-7">
           <SpotlightCard
-            className="rounded-3xl border border-highlight/14 bg-bg-elevated/92 p-6 backdrop-blur-md sm:p-8"
+            className="rounded-surface border border-highlight/14 bg-bg-elevated/92 p-6 backdrop-blur-md sm:p-8"
             spotlightColor="color-mix(in srgb, var(--site-brand) 16%, transparent)"
             borderGlowColor="color-mix(in srgb, var(--site-fg) 30%, transparent)"
             radius={380}
@@ -243,7 +243,7 @@ export default function ProjectShowcase({ projects }: Props) {
                             delay: prefersReduced ? 0 : idx * 0.045,
                             ease: [0.16, 1, 0.3, 1],
                           }}
-                          className="flex items-start gap-3 rounded-xl border border-highlight/6 bg-highlight/2.5 px-3.5 py-2.5 transition-colors hover:border-brand/30 hover:bg-highlight/[0.045]"
+                          className="flex items-start gap-3 rounded-control border border-highlight/6 bg-highlight/2.5 px-3.5 py-2.5 transition-colors hover:border-brand/30 hover:bg-highlight/[0.045]"
                         >
                           <span className="font-mono-tabular shrink-0 pt-0.5 text-[11px] text-brand">
                             0{idx + 1}

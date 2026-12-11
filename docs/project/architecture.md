@@ -36,6 +36,8 @@ The homepage expresses Zhou.dev's personal brand through the black-hole scene, w
 
 Bring in individual source components as needed and adapt their styling to the shared site tokens. The shadcn CLI can copy registry source from either library. [React Bits installation](https://reactbits.dev/get-started/installation) · [Liquid Glass UI installation](https://liquidglass.onemorethink.dev/docs/installation)
 
+Store React Bits component source in `src/components/reactbits/` and import it through `@/components/reactbits/`. When installing from the official React Bits registry with shadcn, pass `--path src/components/reactbits`. Keep site-specific integration in the feature directory that owns it, such as `src/components/layout/SiteCursor.tsx`.
+
 The migration adds source maintenance and per-component dependency review. Liquid Glass UI uses WebGL2 and ships CSS fallback behavior. Measure its hydration, main-thread and GPU costs alongside the Three.js scene on desktop and mobile. Verify readable controls and focus indicators with the CSS fallback, reduced motion, and failed enhancement. Keep core content and destination links available in Astro-rendered HTML. [Liquid Glass UI rendering and fallback](https://liquidglass.onemorethink.dev/)
 
 ### R04 — Homepage project selector

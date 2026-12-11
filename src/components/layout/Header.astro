@@ -1,125 +1,77 @@
 ---
+import { Menu, X } from 'lucide-react';
+
 import { siteConfig } from '@/config/site';
 
 import AudioControlIsland from '../audio/AudioControlIsland.astro';
 import BrandLogoIsland from '../brand/BrandLogoIsland.astro';
 
+import '@/styles/navigation.css';
+
 const pathname = Astro.url.pathname;
 const isHome = pathname === '/';
 
-const isNavActive = (href: string): boolean => {
-  if (href === '/') {
-    return pathname === '/';
-  }
-
-  return pathname.startsWith(href);
-};
+const nav = siteConfig.nav.map((item) => ({
+  ...item,
+  active: pathname === item.href || (item.href !== '/' && pathname.startsWith(`${item.href}/`)),
+}));
 ---
 
 <header
-  class="site-header-root pointer-events-none fixed top-0 right-0 left-0 z-40"
+  class="site-header-root pointer-events-none fixed inset-x-0 z-40"
   transition:name="site-header"
   data-site-header
-  data-home-header={isHome ? 'true' : 'false'}
   data-scrolled="false"
   data-interactive-ui="true"
 >
-  <div class="site-header-container pointer-events-auto" data-header-container>
-    <div
-      class="site-header-bar flex items-center justify-between gap-6 rounded-2xl sm:gap-8"
-      data-header-bar
-    >
-      <div class="site-header-glass-surface liquid-glass" aria-hidden="true"></div>
+  <div class="site-header-bar pointer-events-auto">
+    <div class="site-nav-glass site-header-glass-surface" aria-hidden="true"></div>
 
-      {/* Zone 1: Brand mark island */}
-      <div class="relative z-10 flex items-center gap-6">
-        <BrandLogoIsland />
-      </div>
+    <div class="site-header-brand">
+      <BrandLogoIsland />
+    </div>
 
-      {/* Zone 2: Astro SSR route navigation aligned with zhou.dev */}
-      <nav
-        aria-label="主导航"
-        class="relative z-10 hidden items-center gap-7 text-sm font-medium text-fg-muted md:flex lg:gap-8"
-      >
-        {
-          siteConfig.nav.map((item) => {
-            const active = isNavActive(item.href);
-            return (
+    <nav aria-label="主导航" class="site-header-links">
+      {
+        nav.map((item) => (
+          <a href={item.href} aria-current={item.active ? 'page' : undefined} class="site-nav-link">
+            {item.label}
+            <span class="site-nav-star" aria-hidden="true" />
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="site-header-actions">
+      {isHome && <AudioControlIsland />}
+
+      <details data-mobile-nav class="site-mobile-nav">
+        <summary aria-label="导航菜单" class="site-header-icon-button">
+          <Menu className="site-mobile-menu-icon size-5" aria-hidden="true" />
+          <X className="site-mobile-close-icon size-5" aria-hidden="true" />
+        </summary>
+
+        <nav aria-label="移动端导航" class="site-nav-glass site-mobile-nav-panel">
+          {
+            nav.map((item) => (
               <a
                 href={item.href}
-                aria-current={active ? 'page' : undefined}
-                class:list={[
-                  "relative shrink-0 px-1 py-1.5 whitespace-nowrap transition-colors after:absolute after:right-0 after:bottom-0 after:left-0 after:h-px after:bg-linear-to-r after:from-transparent after:via-brand after:to-transparent after:transition-transform after:duration-300 after:content-['']",
-                  active
-                    ? 'text-fg after:scale-x-100'
-                    : 'after:scale-x-0 hover:text-fg hover:after:scale-x-100',
-                ]}
+                aria-current={item.active ? 'page' : undefined}
+                class="site-nav-link"
               >
                 {item.label}
+                <span class="site-nav-star" aria-hidden="true" />
               </a>
-            );
-          })
-        }
-      </nav>
-
-      {/* Zone 3: Home-only Space audio control island + Astro native mobile menu */}
-      <div class="relative z-10 flex shrink-0 items-center gap-2">
-        {
-          isHome && (
-            <div data-audio-control>
-              <AudioControlIsland />
-            </div>
-          )
-        }
-
-        <details data-mobile-nav class="relative md:hidden">
-          <summary
-            aria-label="打开导航菜单"
-            class="header-mobile-summary cursor-target cursor-pointer list-none rounded-full border border-highlight/10 bg-highlight/4 px-3 py-2 text-xs font-medium text-fg transition-all duration-300 select-none hover:bg-highlight/9"
-          >
-            菜单
-          </summary>
-
-          <nav
-            aria-label="移动端导航"
-            class="liquid-glass liquid-glass-popover absolute top-12 right-0 z-50 flex min-w-44 flex-col gap-1 rounded-2xl p-2.5"
-          >
-            {
-              siteConfig.nav.map((item) => {
-                const active = isNavActive(item.href);
-                return (
-                  <a
-                    href={item.href}
-                    aria-current={active ? 'page' : undefined}
-                    class:list={[
-                      'block rounded-lg px-3.5 py-2 text-sm transition-colors',
-                      active
-                        ? 'bg-highlight/10 text-fg'
-                        : 'text-fg-secondary hover:bg-highlight/5 hover:text-fg',
-                    ]}
-                  >
-                    {item.label}
-                  </a>
-                );
-              })
-            }
-          </nav>
-        </details>
-      </div>
+            ))
+          }
+        </nav>
+      </details>
     </div>
   </div>
 </header>
 
 <script>
-  const HEADER_SCROLL_GLASS_THRESHOLD = 72;
-
-  function isHeaderScrolled(
-    scrollY: number,
-    threshold: number = HEADER_SCROLL_GLASS_THRESHOLD,
-  ): boolean {
-    if (!Number.isFinite(scrollY)) return false;
-    return scrollY > threshold;
-  }
+  const HEADER_SCROLL_GLASS_THRESHOLD = 24;
 
   let headerAbortController: AbortController | null = null;
 
@@ -129,31 +81,16 @@ const isNavActive = (href: string): boolean => {
     const { signal } = headerAbortController;
 
     const header = document.querySelector<HTMLElement>('[data-site-header]');
-    const bar = document.querySelector<HTMLElement>('[data-header-bar]');
     const mobileNav = document.querySelector<HTMLDetailsElement>('[data-mobile-nav]');
 
-    if (header && bar) {
+    if (header) {
       const syncScrollState = () => {
-        const scrolled = isHeaderScrolled(window.scrollY);
-        const nextValue = scrolled ? 'true' : 'false';
-        if (header.dataset.scrolled === nextValue) return;
-        header.dataset.scrolled = nextValue;
+        const scrolled = String(window.scrollY > HEADER_SCROLL_GLASS_THRESHOLD);
+        if (header.dataset.scrolled !== scrolled) header.dataset.scrolled = scrolled;
       };
 
       syncScrollState();
       window.addEventListener('scroll', syncScrollState, { passive: true, signal });
-      window.addEventListener('resize', syncScrollState, { passive: true, signal });
-
-      bar.addEventListener(
-        'pointermove',
-        (e) => {
-          if (header.dataset.scrolled !== 'true') return;
-          const box = bar.getBoundingClientRect();
-          bar.style.setProperty('--glass-mx', `${e.clientX - box.left}px`);
-          bar.style.setProperty('--glass-my', `${e.clientY - box.top}px`);
-        },
-        { passive: true, signal },
-      );
     }
 
     if (mobileNav) {
@@ -162,6 +99,7 @@ const isNavActive = (href: string): boolean => {
         (e) => {
           if (e.key === 'Escape' && mobileNav.open) {
             mobileNav.open = false;
+            mobileNav.querySelector('summary')?.focus();
           }
         },
         { signal },
