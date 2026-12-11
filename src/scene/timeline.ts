@@ -124,6 +124,24 @@ export function smootherstep(edge0: number, edge1: number, x: number): number {
   return t * t * t * (t * (t * 6 - 15) + 10);
 }
 
+/**
+ * Scroll-responsive ease with immediate initial velocity (`initialSlope > 0`) at edge0
+ * and C2 smooth deceleration (`f'(1) = f''(1) = 0`) at edge1 so early scroll ticks
+ * move the scene visibly without sacrificing silky arrival into subsequent phases.
+ */
+export function earlyEngageEase(
+  edge0: number,
+  edge1: number,
+  x: number,
+  initialSlope = 1.8,
+): number {
+  const u = clamp01((x - edge0) / (edge1 - edge0));
+  const k = Math.min(Math.max(initialSlope, 0.2), 3.8);
+  const v = 1 - u;
+  const v3 = v * v * v;
+  return clamp01(1 - ((4 - k) * v3 + (k - 3) * v3 * v));
+}
+
 export function damp(current: number, target: number, lambda: number, dt: number): number {
   return current + (target - current) * (1 - Math.exp(-lambda * Math.max(0, dt)));
 }
@@ -267,7 +285,7 @@ export function computeNarrativeCameraPose(t: number): {
   lookZ: number;
 } {
   const safeT = clamp01(t);
-  const p12 = smootherstep(0.03, 0.25, safeT);
+  const p12 = earlyEngageEase(0.0, 0.25, safeT, 2.15);
   const p23 = smootherstep(0.19, 0.36, safeT);
   const p34 = smootherstep(0.32, 0.445, safeT);
   const p45 = smootherstep(0.39, 0.478, safeT);
@@ -278,7 +296,7 @@ export function computeNarrativeCameraPose(t: number): {
   const camZ =
     lerp(lerp(7.6, 3.75, p12), lerp(2.15, -3.6, p34), p23) - p45 * 0.6 - afterglowDrift * 0.4;
 
-  const lookT = smootherstep(0.04, 0.3, safeT);
+  const lookT = earlyEngageEase(0.0, 0.3, safeT, 1.75);
   const lookX = lerp(0.88, 0.0, lookT);
   const lookY = lerp(0.32, 0.0, lookT);
   const lookZ = lerp(0.0, -5.2, p34) - p45 * 1.2;
@@ -319,7 +337,8 @@ export function computeNarrativeState(rawProgress: number): NarrativeState {
     phaseLabel = 'Spacetime Distortion';
   }
 
-  // Long overlapping quintic eases for filmic camera crane continuity
+  // Overlapping eases for immediate initial scroll engagement and filmic camera crane continuity
+  const p12 = earlyEngageEase(0.0, 0.25, t, 2.15); // Capture -> Spacetime Distortion
   const p23 = smootherstep(0.19, 0.36, t); // Distortion -> Critical Threshold
   const p34 = smootherstep(0.32, 0.445, t); // Threshold -> Spacetime Transit
   const p45 = smootherstep(0.39, 0.478, t); // Transit -> Serene Cosmic Afterglow
@@ -335,17 +354,17 @@ export function computeNarrativeState(rawProgress: number): NarrativeState {
   const fovBell = Math.pow(Math.sin(clamp01((t - 0.23) / 0.24) * Math.PI), 2);
   const cameraFov = lerp(44, 45, p45) + fovBell * 15;
 
-  // Gentle counter-roll leveling as camera aligns with the singularity axis
-  const cameraRoll = lerp(-0.18, 0.0, smootherstep(0.04, 0.36, t));
+  // Gentle counter-roll leveling begins smoothly from initial scroll as camera aligns with singularity axis
+  const cameraRoll = lerp(-0.18, 0.0, earlyEngageEase(0.0, 0.36, t, 1.75));
 
-  // Optical properties: lensing & disk intensity swell up to Critical Threshold,
+  // Optical properties: lensing & disk intensity awaken immediately on scroll, swell to Critical Threshold,
   // then dissolve completely before Phase 05 Cosmic Afterglow arrives (zero pinch over Works).
   const lensingStrength =
-    0.42 + 0.58 * smootherstep(0.04, 0.3, t) - 1.0 * smootherstep(0.35, 0.445, t);
+    0.42 + 0.58 * earlyEngageEase(0.0, 0.3, t, 1.75) - 1.0 * smootherstep(0.35, 0.445, t);
 
-  const diskIntensity = 1.0 + 0.48 * smootherstep(0.08, 0.32, t) - 0.85 * p45;
+  const diskIntensity = 1.0 + 0.48 * earlyEngageEase(0.0, 0.32, t, 1.55) - 0.85 * p45;
 
-  const blackHoleScale = 1.0 + 0.55 * p23 + 1.65 * p34;
+  const blackHoleScale = 1.0 + 0.12 * p12 + 0.43 * p23 + 1.65 * p34;
 
   const blackHoleOpacity = 1 - smootherstep(0.33, 0.42, t);
 
@@ -425,7 +444,7 @@ export function computeHeroViewportFraming(
     (HERO_BASE_CAM[2] - pose.camZ) / Math.max(HERO_BASE_CAM[2] - HERO_JOIN_NARRATIVE_Z, 0.5),
   );
   const posZWeight = 1 - smootherstep(0, 1, travelNorm);
-  const poseWeight = 1 - smootherstep(0.03, HERO_JOIN_T, t);
+  const poseWeight = 1 - earlyEngageEase(0.0, HERO_JOIN_T, t, 1.8);
   if (posZWeight <= 0.0001 && poseWeight <= 0.0001) {
     return {
       camXOffset: 0,

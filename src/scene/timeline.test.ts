@@ -390,3 +390,51 @@ test('computeHeroViewportFraming projects Black Hole to exact composition target
     prevFov = st.cameraFov;
   }
 });
+
+test('black hole responds immediately during initial scroll into frosted-glass header zone', () => {
+  const bhWorld = new THREE.Vector3(0.88, 0.32, 0.0);
+  const w = 1440;
+  const h = 900;
+
+  const projectAt = (t: number) => {
+    const st = computeNarrativeState(t);
+    const fr = computeHeroViewportFraming(w, h, t, 0.95);
+    const cam = new THREE.PerspectiveCamera(st.cameraFov, w / h, 0.1, 120);
+    cam.position.set(
+      st.cameraPosition[0] + fr.camXOffset,
+      st.cameraPosition[1] + fr.camYOffset,
+      st.cameraPosition[2] + fr.camZOffset,
+    );
+    cam.lookAt(
+      st.cameraLookAt[0] + fr.lookXOffset,
+      st.cameraLookAt[1] + fr.lookYOffset,
+      st.cameraLookAt[2] + fr.lookZOffset,
+    );
+    cam.rotateZ(st.cameraRoll);
+    cam.updateMatrixWorld();
+
+    const proj = bhWorld.clone().project(cam);
+    const dist = cam.position.distanceTo(bhWorld);
+    const halfH = dist * Math.tan((cam.fov * Math.PI) / 360);
+    return {
+      st,
+      camZ: cam.position.z,
+      screenX: (proj.x + 1) * 0.5,
+      coreDiamFrac: (0.95 * st.blackHoleScale) / halfH,
+    };
+  };
+
+  const atOrigin = projectAt(0);
+  // ~72px scroll on 5265px Hero runway => t ≈ 0.0066
+  const atGlassThreshold = projectAt(0.0066);
+  const atEarlyCruise = projectAt(0.02);
+
+  assert.ok(atGlassThreshold.camZ < atOrigin.camZ - 0.18);
+  assert.ok(atGlassThreshold.coreDiamFrac > atOrigin.coreDiamFrac + 0.014);
+  assert.ok(atGlassThreshold.st.cameraRoll > atOrigin.st.cameraRoll + 0.004);
+  assert.ok(atGlassThreshold.st.lensingStrength > atOrigin.st.lensingStrength + 0.015);
+  assert.ok(atGlassThreshold.st.diskIntensity > atOrigin.st.diskIntensity + 0.01);
+
+  assert.ok(atEarlyCruise.camZ < atGlassThreshold.camZ - 0.32);
+  assert.ok(atEarlyCruise.coreDiamFrac > atGlassThreshold.coreDiamFrac + 0.028);
+});
