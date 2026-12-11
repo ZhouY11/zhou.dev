@@ -112,7 +112,7 @@ export default function AmbientAudioControl() {
         onClick={handleTriggerClick}
         aria-expanded={audioOpen}
         aria-label={triggerAriaLabel}
-        className="audio-trigger-btn bg-white/[0.04] hover:bg-white/[0.09] border-white/10 hover:border-white/25 inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-medium whitespace-nowrap text-[#E4E0F7] transition-all duration-300"
+        className="audio-trigger-btn inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border border-highlight/10 bg-highlight/[0.04] px-3.5 py-2 text-xs font-medium whitespace-nowrap text-fg transition-all duration-300 hover:border-highlight/25 hover:bg-highlight/[0.09]"
       >
         {snapshot.hasSource && snapshot.isPlaying ? (
           <Volume2 className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
