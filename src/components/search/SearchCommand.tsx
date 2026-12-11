@@ -234,6 +234,7 @@ export default function SearchCommand() {
       <dialog
         ref={dialogRef}
         id="search-command-dialog"
+        data-native-cursor
         aria-labelledby="search-command-title"
         onClose={handleDialogClose}
         className="m-auto w-[min(42rem,calc(100%-2rem))] overflow-hidden rounded-2xl border border-border bg-bg-elevated p-0 text-fg shadow-2xl shadow-shadow/25 backdrop:bg-shadow/40 backdrop:backdrop-blur-sm"

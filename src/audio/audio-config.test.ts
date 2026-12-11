@@ -4,7 +4,7 @@ import test from 'node:test';
 import { resolveAudioConfig } from './audio-config';
 
 test('default audio config has no synthetic fallback and reports no external source when empty', () => {
-  const cfg = resolveAudioConfig();
+  const cfg = resolveAudioConfig({});
   assert.deepEqual(cfg.ambientUrls, []);
   assert.equal(cfg.ambientUrl, '');
   assert.equal(cfg.rippleUrl, '');

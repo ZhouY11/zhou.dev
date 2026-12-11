@@ -1,4 +1,5 @@
-export type AudioPlaybackStatus = 'idle' | 'awaiting-gesture' | 'playing' | 'paused-away';
+export type AudioStartStatus = 'idle' | 'starting' | 'playing' | 'autoplay-blocked';
+export type AudioPlaybackStatus = AudioStartStatus | 'paused' | 'paused-away';
 
 export interface AudioLifecycleState {
   status: AudioPlaybackStatus;
@@ -21,7 +22,7 @@ export function isHomeRoutePath(pathname: string): boolean {
 
 export function reduceAudioAutoStartAttempt(
   state: AudioLifecycleState,
-  startedPlayingNow: boolean,
+  status: AudioStartStatus,
 ): AudioLifecycleState {
   if (state.userManuallyDisabled) {
     return {
@@ -30,40 +31,12 @@ export function reduceAudioAutoStartAttempt(
       wasPlayingBeforeHide: false,
     };
   }
-  return {
-    status: startedPlayingNow ? 'playing' : 'awaiting-gesture',
-    userManuallyDisabled: false,
-    wasPlayingBeforeHide: false,
-  };
+  return reduceAudioManualStart(status);
 }
 
-export function reduceAudioGestureUnlock(
-  state: AudioLifecycleState,
-  unlockedNow: boolean,
-): AudioLifecycleState {
-  if (state.userManuallyDisabled) {
-    return state;
-  }
-  if (!unlockedNow) {
-    return {
-      ...state,
-      status: 'awaiting-gesture',
-      wasPlayingBeforeHide: false,
-    };
-  }
+export function reduceAudioManualStart(status: AudioStartStatus): AudioLifecycleState {
   return {
-    status: 'playing',
-    userManuallyDisabled: false,
-    wasPlayingBeforeHide: false,
-  };
-}
-
-export function reduceAudioManualStart(
-  _state: AudioLifecycleState,
-  startedPlayingNow: boolean,
-): AudioLifecycleState {
-  return {
-    status: startedPlayingNow ? 'playing' : 'awaiting-gesture',
+    status,
     userManuallyDisabled: false,
     wasPlayingBeforeHide: false,
   };
@@ -128,7 +101,7 @@ export function reduceAudioTabReturn(
     return state;
   }
   return {
-    status: resumedNow ? 'playing' : 'awaiting-gesture',
+    status: resumedNow ? 'playing' : 'autoplay-blocked',
     userManuallyDisabled: false,
     wasPlayingBeforeHide: false,
   };

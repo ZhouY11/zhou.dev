@@ -210,27 +210,6 @@
     );
 }
 
-/* Custom subtle range slider for ambient audio */
-input[type='range'].cosmic-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 3px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--site-fg) 18%, transparent);
-  outline: none;
-}
-
-input[type='range'].cosmic-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--site-fg);
-  border: 1px solid color-mix(in srgb, var(--site-brand) 60%, transparent);
-  cursor: pointer;
-}
-
 /* ReactBits-inspired subtle cosmic sheen & border light animations */
 @keyframes cosmic-shiny-sweep {
   0% {
@@ -360,7 +339,7 @@ input[type='range'].cosmic-slider::-webkit-slider-thumb {
   position: relative;
   overflow: clip;
   border: 1px solid var(--site-border);
-  border-radius: calc(var(--site-radius) * 2);
+  border-radius: var(--site-radius-surface);
   background:
     linear-gradient(155deg, var(--site-brand-soft), transparent 21rem),
     color-mix(in srgb, var(--site-bg-elevated) 89%, transparent);
@@ -414,36 +393,15 @@ input[type='range'].cosmic-slider::-webkit-slider-thumb {
   animation: scifi-scan-sweep 0.85s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Hide OS cursor cleanly when ReactBits TargetCursor is active on fine-pointer desktop */
-@media (pointer: fine) {
-  body.target-cursor-active,
-  body.target-cursor-active a,
-  body.target-cursor-active button,
-  body.target-cursor-active [role='button'],
-  body.target-cursor-active [role='tab'],
-  body.target-cursor-active input[type='range'] {
-    cursor: none !important;
-  }
+/* Keep native cursor styles in the top layer while the page cursor unmounts. */
+dialog[data-native-cursor][open],
+dialog[data-native-cursor][open] *,
+dialog[data-native-cursor][open]::backdrop {
+  cursor: revert !important;
 }
 
-[data-site-header][data-scrolled='true'] .audio-trigger-btn,
-[data-site-header][data-scrolled='true'] .header-mobile-summary {
-  background:
-    radial-gradient(
-      140px circle at var(--glass-mx, 50%) var(--glass-my, 50%),
-      color-mix(in srgb, var(--site-fg) 20%, transparent),
-      transparent 70%
-    ),
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--site-highlight) 11%, transparent) 0%,
-      color-mix(in srgb, var(--site-highlight) 4%, transparent) 100%
-    );
-  border-color: color-mix(in srgb, var(--site-fg) 18%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--site-highlight) 28%, transparent),
-    inset 0 -1px 0 color-mix(in srgb, var(--site-shadow) 35%, transparent),
-    0 8px 24px -8px color-mix(in srgb, var(--site-shadow) 65%, transparent);
+dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
+  cursor: pointer !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -455,11 +413,7 @@ input[type='range'].cosmic-slider::-webkit-slider-thumb {
   }
   .post-category-tabs [role='radio'],
   .liquid-glass,
-  .liquid-glass-button,
-  .site-header-root,
-  .site-header-container,
-  .site-header-bar,
-  .site-header-glass-surface {
+  .liquid-glass-button {
     transition: none;
   }
   .cosmic-shiny-text,
@@ -578,103 +532,6 @@ input[type='range'].cosmic-slider::-webkit-slider-thumb {
     --hero-title-size: clamp(24px, 7.6vw, 30px);
     --hero-bio-size: 0.8125rem;
   }
-}
-
-/* Top navigation bar: strictly interpolatable max-width, padding, height, and fading glass surface */
-.site-header-root {
-  transform: translate3d(0, 0, 0);
-  transition: transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.site-header-root[data-scrolled='true'] {
-  transform: translate3d(0, 2px, 0);
-}
-
-.site-header-container {
-  width: 100%;
-  margin-inline: auto;
-  transition: max-width 480ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.site-header-root[data-home-header='true']:not([data-scrolled='true']) .site-header-container {
-  max-width: calc(100vw - 2 * var(--hero-safe-x));
-}
-
-.site-header-root[data-home-header='false']:not([data-scrolled='true']) .site-header-container {
-  max-width: min(72rem, calc(100vw - 2rem));
-}
-
-.site-header-root[data-scrolled='true'] .site-header-container {
-  max-width: min(64rem, calc(100vw - 2rem));
-}
-
-@media (min-width: 640px) {
-  .site-header-root[data-home-header='false']:not([data-scrolled='true']) .site-header-container {
-    max-width: min(72rem, calc(100vw - 3rem));
-  }
-
-  .site-header-root[data-scrolled='true'] .site-header-container {
-    max-width: min(64rem, calc(100vw - 3rem));
-  }
-}
-
-.site-header-bar {
-  position: relative;
-  height: 4rem;
-  transition:
-    height 480ms cubic-bezier(0.16, 1, 0.3, 1),
-    padding-inline 480ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (min-width: 640px) {
-  .site-header-bar {
-    height: 4.375rem;
-  }
-}
-
-.site-header-root[data-home-header='true']:not([data-scrolled='true']) .site-header-bar {
-  padding-inline: 0px;
-}
-
-.site-header-root[data-home-header='false']:not([data-scrolled='true']) .site-header-bar {
-  padding-inline: 0.25rem;
-}
-
-@media (min-width: 640px) {
-  .site-header-root[data-home-header='false']:not([data-scrolled='true']) .site-header-bar {
-    padding-inline: 0.5rem;
-  }
-}
-
-.site-header-root[data-scrolled='true'] .site-header-bar {
-  height: 3.75rem;
-  padding-inline: 1rem;
-}
-
-@media (min-width: 640px) {
-  .site-header-root[data-scrolled='true'] .site-header-bar {
-    height: 4rem;
-    padding-inline: 1.5rem;
-  }
-}
-
-.site-header-bar > .site-header-glass-surface {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  transform: scale(0.992);
-  transition:
-    opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
-}
-
-.site-header-root[data-scrolled='true'] .site-header-bar > .site-header-glass-surface {
-  opacity: 1;
-  transform: scale(1);
 }
 
 .black-hole-stage-viewport {

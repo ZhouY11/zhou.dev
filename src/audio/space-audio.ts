@@ -2,10 +2,10 @@ import { type ExternalAudioConfig, resolveAudioConfig } from './audio-config';
 import {
   type AudioLifecycleState,
   type AudioPlaybackStatus,
+  type AudioStartStatus,
   createAudioLifecycleState,
   isHomeRoutePath,
   reduceAudioAutoStartAttempt,
-  reduceAudioGestureUnlock,
   reduceAudioLeaveOrInterrupt,
   reduceAudioLoadError,
   reduceAudioManualStart,
@@ -29,6 +29,8 @@ const SESSION_DISABLED_KEY = 'zhou_ambient_audio_manual_off';
 const STORAGE_VOLUME_KEY = 'zhou_ambient_audio_volume';
 const TRACK_LOAD_TIMEOUT_MS = 8000;
 
+export const AUDIO_SPECTRUM_BINS = 256;
+
 export interface AudioPreferences {
   enabled: boolean;
   volume: number;
@@ -37,7 +39,6 @@ export interface AudioPreferences {
 export interface AudioEngineSnapshot {
   status: AudioPlaybackStatus;
   isPlaying: boolean;
-  awaitingGesture: boolean;
   pausedByLeave: boolean;
   hasSource: boolean;
   loadError: boolean;
@@ -52,7 +53,6 @@ const INITIAL_CONFIG = resolveAudioConfig();
 export const AUDIO_SERVER_SNAPSHOT: AudioEngineSnapshot = Object.freeze({
   status: 'idle',
   isPlaying: false,
-  awaitingGesture: false,
   pausedByLeave: false,
   hasSource: INITIAL_CONFIG.hasAmbientSource,
   loadError: false,
@@ -111,22 +111,21 @@ function isCrossOriginUrl(url: string): boolean {
 
 /**
  * Home-only External Space Audio Engine:
- * - Automatically starts from Track 0 (0:00) upon entering `/` (or unlocks cleanly on
- *   first interaction if browser autoplay policy requires a gesture).
+ * - Attempts playback from Track 0 upon entering `/`. The music toggle retries
+ *   playback when the browser blocks autoplay.
  * - Supports multiple ambient audio files (`ambientUrls`) with 3-stage fallback:
  *   1) Cross-origin CORS retry-without-CORS on the same track
  *   2) Automatic skip & fallback to the next healthy candidate on error/timeout
  *   3) Graceful terminal error state with zero infinite loops when all fail
- * - Strictly scoped to the Home page (`/`): interrupts & tears down completely when
- *   leaving `/` or hiding the page (no background residency), and replays from start
- *   upon returning to `/`.
+ * - Retains the current track and position when paused on Home. Leaving Home
+ *   tears down playback so a new visit can start a fresh playlist.
  */
 export class SpaceAmbientEngine {
   private activeMediaEl: HTMLAudioElement | null = null;
   private activeMediaUrl = '';
   private mediaFadeTimer: number | null = null;
   private loadWatchdogTimer: number | null = null;
-  private stopTimeoutTimer: number | null = null;
+  private pendingPlayback: symbol | null = null;
   private lastSfxAtMs = 0;
 
   // Web Audio post-processing filter chain exclusively shaping the external HTMLAudioElement
@@ -134,6 +133,7 @@ export class SpaceAmbientEngine {
   private mediaSourceNode: MediaElementAudioSourceNode | null = null;
   private filterNode: BiquadFilterNode | null = null;
   private gainNode: GainNode | null = null;
+  private analyserNode: AnalyserNode | null = null;
   private routedViaWebAudio = false;
 
   private volume = 0.42;
@@ -155,8 +155,6 @@ export class SpaceAmbientEngine {
   private snapshot: AudioEngineSnapshot = SERVER_SNAPSHOT;
   private listeners = new Set<() => void>();
   private lifecycleListenersInstalled = false;
-  private gestureListenersInstalled = false;
-  private gestureCleanup: (() => void) | null = null;
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -178,7 +176,6 @@ export class SpaceAmbientEngine {
     return {
       status: this.lifecycle.status,
       isPlaying: this.lifecycle.status === 'playing',
-      awaitingGesture: this.lifecycle.status === 'awaiting-gesture',
       pausedByLeave: this.lifecycle.status === 'paused-away',
       hasSource: cfg.hasAmbientSource,
       loadError: this.loadError,
@@ -196,6 +193,12 @@ export class SpaceAmbientEngine {
   public getServerSnapshot = (): AudioEngineSnapshot => {
     return SERVER_SNAPSHOT;
   };
+
+  public readSpectrum(bins: Uint8Array<ArrayBuffer>): boolean {
+    if (!this.analyserNode || this.ctx?.state !== 'running') return false;
+    this.analyserNode.getByteFrequencyData(bins);
+    return true;
+  }
 
   public subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -235,11 +238,10 @@ export class SpaceAmbientEngine {
       !this.lifecycle.userManuallyDisabled &&
       !document.hidden
     ) {
-      const started = this.beginTrackPlayback(this.generation, false);
-      this.lifecycle = reduceAudioAutoStartAttempt(this.lifecycle, started);
-      if (!started && !this.loadError && this.lifecycle.status === 'awaiting-gesture') {
-        this.installGestureUnlockListeners();
-      }
+      const generation = this.generation;
+      const status = this.beginTrackPlayback(generation);
+      if (generation !== this.generation) return;
+      if (!this.loadError) this.lifecycle = reduceAudioAutoStartAttempt(this.lifecycle, status);
     } else if (!cfg.hasAmbientSource) {
       this.lifecycle = reduceAudioLeaveOrInterrupt(this.lifecycle);
     }
@@ -313,7 +315,10 @@ export class SpaceAmbientEngine {
 
     if (
       this.isOnHome &&
-      (this.lifecycle.status === 'playing' || this.lifecycle.status === 'awaiting-gesture')
+      (this.lifecycle.status === 'playing' ||
+        this.lifecycle.status === 'starting' ||
+        this.lifecycle.status === 'paused' ||
+        this.lifecycle.status === 'autoplay-blocked')
     ) {
       return;
     }
@@ -359,14 +364,9 @@ export class SpaceAmbientEngine {
       return;
     }
 
-    const startedImmediately = this.beginTrackPlayback(gen, false);
+    const status = this.beginTrackPlayback(gen);
     if (gen !== this.generation) return;
-    if (!this.loadError) {
-      this.lifecycle = reduceAudioAutoStartAttempt(this.lifecycle, startedImmediately);
-      if (!startedImmediately) {
-        this.installGestureUnlockListeners();
-      }
-    }
+    if (!this.loadError) this.lifecycle = reduceAudioAutoStartAttempt(this.lifecycle, status);
     this.syncTelemetryAttributes(this.currentEffect);
     this.emit();
   }
@@ -386,7 +386,6 @@ export class SpaceAmbientEngine {
     }
     this.isOnHome = false;
     this.generation += 1;
-    this.removeGestureUnlockListeners();
     this.clearLoadWatchdog();
     this.teardownMediaAndContext();
     this.playlist = resetAudioPlaylistToStart(this.playlist);
@@ -400,10 +399,21 @@ export class SpaceAmbientEngine {
    * preserving current track index and playback timestamp so returning resumes smoothly.
    */
   private pauseForTabHidden(): void {
-    if (!this.isOnHome || this.lifecycle.status !== 'playing') {
+    if (!this.isOnHome) return;
+    if (this.lifecycle.status === 'starting') {
+      this.leaveHome();
       return;
     }
+    if (this.lifecycle.status !== 'playing' && this.pendingPlayback === null) return;
+
     this.lifecycle = reduceAudioTabHidden(this.lifecycle);
+    this.pauseActivePlayback();
+    this.emit();
+  }
+
+  private pauseActivePlayback(): void {
+    const wasStarting = this.pendingPlayback !== null;
+    this.pendingPlayback = null;
     this.clearLoadWatchdog();
     if (this.mediaFadeTimer !== null && typeof window !== 'undefined') {
       window.clearInterval(this.mediaFadeTimer);
@@ -418,7 +428,7 @@ export class SpaceAmbientEngine {
       }
     }
 
-    if (this.ctx && this.ctx.state === 'running') {
+    if (this.ctx && (this.ctx.state === 'running' || wasStarting)) {
       try {
         if (this.gainNode) {
           const now = this.ctx.currentTime;
@@ -430,8 +440,6 @@ export class SpaceAmbientEngine {
         // ignore
       }
     }
-
-    this.emit();
   }
 
   /**
@@ -440,6 +448,8 @@ export class SpaceAmbientEngine {
   private resumeFromTabReturn(): void {
     if (
       !this.isOnHome ||
+      document.hidden ||
+      this.pendingPlayback !== null ||
       this.lifecycle.userManuallyDisabled ||
       this.lifecycle.status !== 'paused-away' ||
       !this.lifecycle.wasPlayingBeforeHide
@@ -453,11 +463,37 @@ export class SpaceAmbientEngine {
     }
 
     if (this.activeMediaEl) {
-      if (this.ctx && this.ctx.state === 'suspended') {
-        void this.ctx.resume().catch(() => {});
-      }
       const audio = this.activeMediaEl;
       const gen = this.generation;
+      const attempt = Symbol();
+      this.pendingPlayback = attempt;
+
+      if (this.routedViaWebAudio && this.ctx) {
+        void this.ctx.resume().catch(() => {});
+      }
+
+      const finishAttempt = () => {
+        if (this.pendingPlayback !== attempt) return false;
+        if (document.hidden) {
+          this.pauseForTabHidden();
+          return false;
+        }
+
+        this.pendingPlayback = null;
+        return (
+          gen === this.generation &&
+          this.activeMediaEl === audio &&
+          !this.lifecycle.userManuallyDisabled
+        );
+      };
+
+      const finishPlayback = (resumed: boolean) => {
+        if (!finishAttempt()) return;
+        this.lifecycle = reduceAudioTabReturn(this.lifecycle, resumed);
+        if (resumed) this.fadeInActivePlayback(550);
+        this.emit();
+      };
+
       try {
         if (!this.routedViaWebAudio) {
           audio.volume = 0;
@@ -468,69 +504,38 @@ export class SpaceAmbientEngine {
         }
         const playPromise = audio.play();
         if (playPromise && typeof playPromise.then === 'function') {
-          playPromise
-            .then(() => {
-              if (
-                gen !== this.generation ||
-                this.activeMediaEl !== audio ||
-                !this.isOnHome ||
-                this.lifecycle.userManuallyDisabled ||
-                this.lifecycle.status !== 'paused-away'
-              ) {
+          void playPromise.then(
+            () => finishPlayback(true),
+            (error: unknown) => {
+              if (isAutoplayBlockedError(error)) {
+                finishPlayback(false);
                 return;
               }
-              this.lifecycle = reduceAudioTabReturn(this.lifecycle, true);
-              this.fadeInActivePlayback(550);
-              this.emit();
-            })
-            .catch((err) => {
-              if (gen !== this.generation || this.activeMediaEl !== audio || !this.isOnHome) {
-                return;
-              }
-              if (isAutoplayBlockedError(err)) {
-                this.lifecycle = reduceAudioTabReturn(this.lifecycle, false);
-                this.installGestureUnlockListeners();
-                this.emit();
-              } else {
-                const trackIdx = this.playlist.currentIndex;
-                const corsBypassed = this.playlist.corsBypassedIndices.includes(trackIdx);
-                const url = trackIdx >= 0 ? (this.playlist.tracks[trackIdx] ?? '') : '';
-                const useCors = !corsBypassed && isCrossOriginUrl(url);
-                this.handleCurrentTrackFailure(
-                  gen,
-                  useCors ? 'cors-or-network' : 'decode-or-timeout',
-                );
-              }
-            });
-          return;
-        }
+              if (!finishAttempt()) return;
 
-        const ok = !audio.paused;
-        this.lifecycle = reduceAudioTabReturn(this.lifecycle, ok);
-        if (ok) {
-          this.fadeInActivePlayback(550);
+              const trackIdx = this.playlist.currentIndex;
+              const corsBypassed = this.playlist.corsBypassedIndices.includes(trackIdx);
+              const url = trackIdx >= 0 ? (this.playlist.tracks[trackIdx] ?? '') : '';
+              const useCors = !corsBypassed && isCrossOriginUrl(url);
+              this.handleCurrentTrackFailure(
+                gen,
+                useCors ? 'cors-or-network' : 'decode-or-timeout',
+              );
+            },
+          );
         } else {
-          this.installGestureUnlockListeners();
+          finishPlayback(!audio.paused);
         }
-        this.emit();
-        return;
       } catch {
-        this.lifecycle = reduceAudioTabReturn(this.lifecycle, false);
-        this.installGestureUnlockListeners();
-        this.emit();
-        return;
+        finishPlayback(false);
       }
+      return;
     }
 
     const gen = this.generation;
-    const resumed = this.beginTrackPlayback(gen, false);
+    const status = this.beginTrackPlayback(gen);
     if (gen !== this.generation) return;
-    if (!this.loadError) {
-      this.lifecycle = reduceAudioTabReturn(this.lifecycle, resumed);
-      if (!resumed) {
-        this.installGestureUnlockListeners();
-      }
-    }
+    if (!this.loadError) this.lifecycle = reduceAudioAutoStartAttempt(this.lifecycle, status);
     this.emit();
   }
 
@@ -594,69 +599,6 @@ export class SpaceAmbientEngine {
     document.addEventListener('astro:page-load', onAstroPageLoad);
   }
 
-  private installGestureUnlockListeners(): void {
-    if (this.gestureListenersInstalled || typeof window === 'undefined') return;
-    if (!this.isOnHome || !this.getEffectiveConfig().hasAmbientSource) return;
-
-    this.gestureListenersInstalled = true;
-
-    const onFirstGesture = (event: Event) => {
-      const target = event.target as HTMLElement | null;
-      if (target && target.closest('[data-audio-control]')) {
-        return;
-      }
-      if (
-        !this.isOnHome ||
-        !isHomeRoutePath(window.location.pathname) ||
-        this.lifecycle.userManuallyDisabled ||
-        this.lifecycle.status === 'playing' ||
-        !this.getEffectiveConfig().hasAmbientSource
-      ) {
-        this.removeGestureUnlockListeners();
-        return;
-      }
-      if (document.hidden) return;
-
-      if (this.playlist.allFailed) {
-        this.playlist = resetAudioPlaylistToStart(this.playlist);
-        this.loadError = false;
-      }
-
-      const gen = this.generation;
-      const unlocked = this.beginTrackPlayback(gen, false);
-      if (gen !== this.generation) return;
-      if (!this.loadError) {
-        this.lifecycle = reduceAudioGestureUnlock(this.lifecycle, unlocked);
-        if (unlocked) {
-          saveAudioPreferences(true, this.volume);
-          this.removeGestureUnlockListeners();
-        }
-      }
-      this.emit();
-    };
-
-    const opts: AddEventListenerOptions = { capture: true, passive: true };
-    window.addEventListener('pointerdown', onFirstGesture, opts);
-    window.addEventListener('click', onFirstGesture, opts);
-    window.addEventListener('keydown', onFirstGesture, opts);
-    window.addEventListener('touchend', onFirstGesture, opts);
-
-    this.gestureCleanup = () => {
-      window.removeEventListener('pointerdown', onFirstGesture, opts);
-      window.removeEventListener('click', onFirstGesture, opts);
-      window.removeEventListener('keydown', onFirstGesture, opts);
-      window.removeEventListener('touchend', onFirstGesture, opts);
-      this.gestureListenersInstalled = false;
-    };
-  }
-
-  private removeGestureUnlockListeners(): void {
-    if (this.gestureCleanup) {
-      this.gestureCleanup();
-      this.gestureCleanup = null;
-    }
-  }
-
   public start(initialVolume: number): boolean {
     this.installPageLifecycleListeners();
     if (typeof window !== 'undefined' && !isHomeRoutePath(window.location.pathname)) {
@@ -668,7 +610,6 @@ export class SpaceAmbientEngine {
     this.volume = Math.min(1, Math.max(0, initialVolume));
     this.activeConfig = this.getEffectiveConfig();
     this.loadError = false;
-    this.removeGestureUnlockListeners();
 
     if (!this.activeConfig.hasAmbientSource) {
       this.lifecycle = reduceAudioManualStop();
@@ -676,13 +617,13 @@ export class SpaceAmbientEngine {
       return false;
     }
 
-    const canUnlockArmedTrack =
-      this.lifecycle.status === 'awaiting-gesture' &&
+    const canContinueCurrentTrack =
+      (this.lifecycle.status === 'paused' || this.lifecycle.status === 'autoplay-blocked') &&
       this.activeMediaEl !== null &&
       !this.playlist.allFailed &&
       this.playlist.currentIndex >= 0;
 
-    if (!canUnlockArmedTrack) {
+    if (!canContinueCurrentTrack) {
       // Manual start or retry resets failed tracks & restarts cleanly from Track 0
       this.generation += 1;
       this.teardownMediaAndContext();
@@ -694,18 +635,14 @@ export class SpaceAmbientEngine {
     }
 
     const gen = this.generation;
-    const startedNow = this.beginTrackPlayback(gen, false);
+    this.lifecycle = reduceAudioManualStart('starting');
+    saveAudioPreferences(true, this.volume);
+    const status = this.beginTrackPlayback(gen);
     if (gen !== this.generation) return false;
 
-    if (!this.loadError) {
-      this.lifecycle = reduceAudioManualStart(this.lifecycle, startedNow);
-      saveAudioPreferences(true, this.volume);
-      if (!startedNow) {
-        this.installGestureUnlockListeners();
-      }
-    }
+    if (!this.loadError) this.lifecycle = reduceAudioAutoStartAttempt(this.lifecycle, status);
     this.emit();
-    return startedNow || this.lifecycle.status === 'awaiting-gesture';
+    return status === 'starting' || status === 'playing';
   }
 
   private ensureFilterGraphForMedia(audio: HTMLAudioElement): void {
@@ -722,6 +659,12 @@ export class SpaceAmbientEngine {
       const ctx = this.ctx ?? new AudioCtx();
       this.ctx = ctx;
 
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = AUDIO_SPECTRUM_BINS * 2;
+      analyser.minDecibels = -76;
+      analyser.maxDecibels = -12;
+      analyser.smoothingTimeConstant = 0.4;
+
       const source = ctx.createMediaElementSource(audio);
       const filter = ctx.createBiquadFilter();
       filter.type = 'lowpass';
@@ -731,13 +674,16 @@ export class SpaceAmbientEngine {
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(0, ctx.currentTime);
 
-      source.connect(filter);
+      // Sample the track before the black-hole filter and volume envelope attenuate it.
+      source.connect(analyser);
+      analyser.connect(filter);
       filter.connect(gain);
       gain.connect(ctx.destination);
 
       this.mediaSourceNode = source;
       this.filterNode = filter;
       this.gainNode = gain;
+      this.analyserNode = analyser;
       this.routedViaWebAudio = true;
       audio.volume = 1;
     } catch {
@@ -790,7 +736,6 @@ export class SpaceAmbientEngine {
 
     if (resolution.action === 'all-failed') {
       this.loadError = true;
-      this.removeGestureUnlockListeners();
       this.teardownMediaAndContext();
       this.lifecycle = reduceAudioLoadError();
       this.emit();
@@ -802,30 +747,30 @@ export class SpaceAmbientEngine {
     const nextGen = this.generation;
     this.cleanupMediaElementOnly();
 
-    const armOnly = this.lifecycle.status === 'awaiting-gesture';
-    const started = this.beginTrackPlayback(nextGen, armOnly);
+    const autoplayBlocked = this.lifecycle.status === 'autoplay-blocked';
+    const status = this.beginTrackPlayback(nextGen, autoplayBlocked);
     if (nextGen !== this.generation) return;
 
-    if (!armOnly && !this.loadError && started) {
-      this.lifecycle = reduceAudioGestureUnlock(this.lifecycle, true);
+    if (!autoplayBlocked && !this.loadError) {
+      this.lifecycle = reduceAudioAutoStartAttempt(this.lifecycle, status);
     }
     this.emit();
   }
 
   /**
-   * Loads and optionally begins playing `this.playlist.currentIndex` from `0:00`.
-   * When `armOnly` is true (e.g. preloading a fallback track while awaiting gesture),
+   * Starts a new track at `0:00` or resumes the current media element in place.
+   * When `preloadOnly` is true (preloading a fallback track after autoplay was blocked),
    * attaches error/watchdog fallback handlers without calling `play()`.
    */
-  private beginTrackPlayback(attemptGen: number, armOnly: boolean): boolean {
+  private beginTrackPlayback(attemptGen: number, preloadOnly = false): AudioStartStatus {
     if (attemptGen !== this.generation || !this.isOnHome || typeof Audio === 'undefined') {
-      return false;
+      return 'idle';
     }
 
     const trackIdx = this.playlist.currentIndex;
     const url = trackIdx >= 0 ? this.playlist.tracks[trackIdx] : '';
     if (!url || this.playlist.allFailed) {
-      return false;
+      return 'idle';
     }
 
     const corsBypassed = this.playlist.corsBypassedIndices.includes(trackIdx);
@@ -855,7 +800,7 @@ export class SpaceAmbientEngine {
       }
 
       if (!this.routedViaWebAudio) {
-        audio.volume = 0;
+        audio.volume = this.targetMediaVolume();
       }
 
       const markPlayable = () => {
@@ -918,7 +863,9 @@ export class SpaceAmbientEngine {
         this.generation += 1;
         const nextGen = this.generation;
         this.cleanupMediaElementOnly();
-        this.beginTrackPlayback(nextGen, false);
+        const status = this.beginTrackPlayback(nextGen);
+        if (nextGen !== this.generation) return;
+        if (!this.loadError) this.lifecycle = reduceAudioAutoStartAttempt(this.lifecycle, status);
         this.emit();
       };
 
@@ -954,17 +901,30 @@ export class SpaceAmbientEngine {
       }, TRACK_LOAD_TIMEOUT_MS);
     }
 
-    if (armOnly) {
-      return false;
-    }
+    if (preloadOnly) return 'autoplay-blocked';
 
-    if (this.routedViaWebAudio && this.ctx && this.ctx.state === 'suspended') {
+    const attempt = Symbol();
+    this.pendingPlayback = attempt;
+
+    const finishAttempt = () => {
+      if (this.pendingPlayback !== attempt) return false;
+      this.pendingPlayback = null;
+      return (
+        attemptGen === this.generation &&
+        this.activeMediaEl === audio &&
+        this.isOnHome &&
+        !this.lifecycle.userManuallyDisabled &&
+        this.lifecycle.status !== 'paused-away'
+      );
+    };
+
+    if (this.routedViaWebAudio && this.ctx) {
       void this.ctx.resume().catch(() => {});
     }
 
     try {
       if (!this.routedViaWebAudio) {
-        audio.volume = 0;
+        audio.volume = this.targetMediaVolume();
       } else if (this.gainNode && this.ctx) {
         const now = this.ctx.currentTime;
         this.gainNode.gain.cancelScheduledValues(now);
@@ -975,39 +935,18 @@ export class SpaceAmbientEngine {
       if (playPromise && typeof playPromise.then === 'function') {
         playPromise
           .then(() => {
-            if (
-              attemptGen !== this.generation ||
-              this.activeMediaEl !== audio ||
-              !this.isOnHome ||
-              this.lifecycle.userManuallyDisabled ||
-              this.lifecycle.status === 'paused-away'
-            ) {
-              return;
-            }
+            if (!finishAttempt()) return;
             this.clearLoadWatchdog();
             this.loadError = false;
-            this.lifecycle = {
-              status: 'playing',
-              userManuallyDisabled: false,
-              wasPlayingBeforeHide: false,
-            };
-            this.removeGestureUnlockListeners();
+            this.lifecycle = reduceAudioAutoStartAttempt(this.lifecycle, 'playing');
             this.fadeInActivePlayback(850);
             this.emit();
           })
           .catch((err) => {
-            if (
-              attemptGen !== this.generation ||
-              this.activeMediaEl !== audio ||
-              !this.isOnHome ||
-              this.lifecycle.userManuallyDisabled
-            ) {
-              return;
-            }
+            if (!finishAttempt()) return;
             if (isAutoplayBlockedError(err)) {
               this.clearLoadWatchdog();
-              this.lifecycle = reduceAudioAutoStartAttempt(this.lifecycle, false);
-              this.installGestureUnlockListeners();
+              this.lifecycle = reduceAudioAutoStartAttempt(this.lifecycle, 'autoplay-blocked');
               this.emit();
             } else {
               this.handleCurrentTrackFailure(
@@ -1016,18 +955,20 @@ export class SpaceAmbientEngine {
               );
             }
           });
-        return false;
+        return 'starting';
       }
 
+      this.pendingPlayback = null;
       const playingSync = !audio.paused;
       if (playingSync) {
         this.clearLoadWatchdog();
         this.fadeInActivePlayback(850);
       }
-      return playingSync;
+      return playingSync ? 'playing' : 'autoplay-blocked';
     } catch {
+      this.pendingPlayback = null;
       this.handleCurrentTrackFailure(attemptGen, useCors ? 'cors-or-network' : 'decode-or-timeout');
-      return false;
+      return 'idle';
     }
   }
 
@@ -1062,11 +1003,8 @@ export class SpaceAmbientEngine {
    * across sequential track switches on Home.
    */
   private cleanupMediaElementOnly(): void {
+    this.pendingPlayback = null;
     this.clearLoadWatchdog();
-    if (this.stopTimeoutTimer !== null && typeof window !== 'undefined') {
-      window.clearTimeout(this.stopTimeoutTimer);
-      this.stopTimeoutTimer = null;
-    }
     if (this.mediaFadeTimer !== null && typeof window !== 'undefined') {
       window.clearInterval(this.mediaFadeTimer);
       this.mediaFadeTimer = null;
@@ -1095,6 +1033,8 @@ export class SpaceAmbientEngine {
       }
       this.gainNode = null;
     }
+    this.analyserNode?.disconnect();
+    this.analyserNode = null;
     this.routedViaWebAudio = false;
 
     if (this.activeMediaEl) {
@@ -1128,33 +1068,12 @@ export class SpaceAmbientEngine {
     }
   }
 
-  public stop(): void {
-    this.generation += 1;
-    this.removeGestureUnlockListeners();
-    this.clearLoadWatchdog();
-    this.lifecycle = reduceAudioManualStop();
-
-    const oldAudio = this.activeMediaEl;
-    if (oldAudio) {
-      if (this.routedViaWebAudio && this.ctx && this.gainNode) {
-        const now = this.ctx.currentTime;
-        this.gainNode.gain.cancelScheduledValues(now);
-        this.gainNode.gain.setTargetAtTime(0, now, 0.06);
-      } else {
-        this.rampMediaVolume(oldAudio, 0, 220);
-      }
-      if (typeof window !== 'undefined') {
-        this.stopTimeoutTimer = window.setTimeout(() => {
-          this.stopTimeoutTimer = null;
-          if (this.lifecycle.userManuallyDisabled && this.activeMediaEl === oldAudio) {
-            this.teardownMediaAndContext();
-          }
-        }, 240);
-      }
-    } else {
-      this.teardownMediaAndContext();
-    }
-
+  public pause(): void {
+    this.lifecycle = {
+      ...reduceAudioManualStop(),
+      status: this.activeMediaEl ? 'paused' : 'idle',
+    };
+    this.pauseActivePlayback();
     saveAudioPreferences(false, this.volume);
     this.emit();
   }

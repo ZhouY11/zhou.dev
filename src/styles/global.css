@@ -27,6 +27,9 @@
   --color-highlight: var(--site-highlight);
   --color-shadow: var(--site-shadow);
   --color-border-strong: var(--site-border-strong);
+  --radius-control: var(--site-radius);
+  --radius-panel: var(--site-radius-panel);
+  --radius-surface: var(--site-radius-surface);
 
   /* Adapters used by the existing shadcn / React Aria primitives */
   --color-background: var(--background);

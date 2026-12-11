@@ -5,7 +5,6 @@ import {
   createAudioLifecycleState,
   isHomeRoutePath,
   reduceAudioAutoStartAttempt,
-  reduceAudioGestureUnlock,
   reduceAudioLeaveOrInterrupt,
   reduceAudioLoadError,
   reduceAudioManualStart,
@@ -22,28 +21,31 @@ test('isHomeRoutePath strictly matches Home route only', () => {
   assert.equal(isHomeRoutePath('/about'), false);
 });
 
-test('fresh session auto-play enters playing immediately or awaits first gesture', () => {
+test('autoplay distinguishes pending playback from rejection and allows an explicit retry', () => {
   const initial = createAudioLifecycleState(true);
   assert.equal(initial.userManuallyDisabled, false);
 
-  const blocked = reduceAudioAutoStartAttempt(initial, false);
-  assert.equal(blocked.status, 'awaiting-gesture');
+  const starting = reduceAudioAutoStartAttempt(initial, 'starting');
+  assert.equal(starting.status, 'starting');
 
-  const unlocked = reduceAudioGestureUnlock(blocked, true);
-  assert.equal(unlocked.status, 'playing');
+  const blocked = reduceAudioAutoStartAttempt(starting, 'autoplay-blocked');
+  assert.equal(blocked.status, 'autoplay-blocked');
 
-  const direct = reduceAudioAutoStartAttempt(initial, true);
+  const retry = reduceAudioManualStart('starting');
+  assert.equal(reduceAudioAutoStartAttempt(retry, 'playing').status, 'playing');
+
+  const direct = reduceAudioAutoStartAttempt(initial, 'playing');
   assert.equal(direct.status, 'playing');
 });
 
 test('leaving Home or hiding page interrupts playback immediately with zero background residency', () => {
-  const playing = reduceAudioAutoStartAttempt(createAudioLifecycleState(true), true);
+  const playing = reduceAudioAutoStartAttempt(createAudioLifecycleState(true), 'playing');
   const left = reduceAudioLeaveOrInterrupt(playing);
   assert.equal(left.status, 'idle');
   assert.equal(left.userManuallyDisabled, false);
 
   // Returning to Home with fresh auto-start cleanly restarts without userManuallyDisabled blocking
-  const reEntered = reduceAudioAutoStartAttempt(left, true);
+  const reEntered = reduceAudioAutoStartAttempt(left, 'playing');
   assert.equal(reEntered.status, 'playing');
 });
 
@@ -52,20 +54,19 @@ test('load error clears playback to idle without locking userManuallyDisabled', 
   assert.equal(errState.status, 'idle');
   assert.equal(errState.userManuallyDisabled, false);
 
-  const retried = reduceAudioManualStart(errState, true);
+  const retried = reduceAudioManualStart('playing');
   assert.equal(retried.status, 'playing');
 });
 
-test('manual stop overrides autoplay and gesture unlock until re-enabled', () => {
+test('manual stop overrides autoplay until re-enabled', () => {
   const stopped = reduceAudioManualStop();
   assert.equal(stopped.status, 'idle');
   assert.equal(stopped.userManuallyDisabled, true);
 
-  assert.equal(reduceAudioGestureUnlock(stopped, true).status, 'idle');
-  assert.equal(reduceAudioAutoStartAttempt(stopped, true).status, 'idle');
+  assert.equal(reduceAudioAutoStartAttempt(stopped, 'playing').status, 'idle');
   assert.equal(reduceAudioLeaveOrInterrupt(stopped).userManuallyDisabled, true);
 
-  const restarted = reduceAudioManualStart(stopped, true);
+  const restarted = reduceAudioManualStart('playing');
   assert.equal(restarted.status, 'playing');
   assert.equal(restarted.userManuallyDisabled, false);
 });
