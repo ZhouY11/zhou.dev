@@ -146,6 +146,48 @@ export function damp(current: number, target: number, lambda: number, dt: number
   return current + (target - current) * (1 - Math.exp(-lambda * Math.max(0, dt)));
 }
 
+export const HERO_SNAP_TOLERANCE = 0.0004;
+export const VISIBLE_BLACK_HOLE_PROGRESS_CEIL = 0.44;
+export const MAX_VISIBLE_REVERSE_PROGRESS_RATE = 0.52;
+
+/**
+ * Advances smoothed scroll progress with bounded per-frame delta and capped
+ * reverse traversal speed across the visible black-hole window [0, 0.44],
+ * preventing sudden size pops when dragging the scrollbar back to the top.
+ */
+export function stepSmoothedScrollProgress(
+  current: number,
+  target: number,
+  dt: number,
+  prefersReducedMotion = false,
+): number {
+  const safeCurrent = clamp01(current);
+  const safeTarget = clamp01(target);
+  const scrollDt = Math.min(Math.max(dt, 0), 0.033);
+  const lambda = prefersReducedMotion ? 16 : 3.8;
+  let next = damp(safeCurrent, safeTarget, lambda, scrollDt);
+
+  if (
+    !prefersReducedMotion &&
+    safeTarget < safeCurrent &&
+    Math.min(safeCurrent, next) <= VISIBLE_BLACK_HOLE_PROGRESS_CEIL
+  ) {
+    const visibleStart = Math.min(safeCurrent, VISIBLE_BLACK_HOLE_PROGRESS_CEIL);
+    const minAllowed = Math.max(
+      safeTarget,
+      visibleStart - MAX_VISIBLE_REVERSE_PROGRESS_RATE * scrollDt,
+    );
+    if (next < minAllowed) {
+      next = minAllowed;
+    }
+  }
+
+  if (Math.abs(next - safeTarget) <= HERO_SNAP_TOLERANCE) {
+    return safeTarget;
+  }
+  return clamp01(next);
+}
+
 export const HERO_PHASE_END_PROGRESS = 0.48;
 
 /**
@@ -262,7 +304,7 @@ export function stepHorizonPlaybackState(
       resetElapsed: true,
       holdElapsedAtZero: false,
       clearTransients: true,
-      snapScrollToTarget: true,
+      snapScrollToTarget: Math.abs(smoothedProgress - targetProgress) <= HERO_SNAP_TOLERANCE,
       didHeroArrivalReset: true,
     };
   }
