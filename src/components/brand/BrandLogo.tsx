@@ -1,4 +1,4 @@
-import ElectricLogo from '@/components/reactbits/ElectricLogo';
+import ElectricLogo from '@/components/brand/ElectricLogo';
 import SiteMagnet from '@/components/shared/SiteMagnet';
 
 interface BrandLogoProps {
