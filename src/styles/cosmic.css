@@ -199,22 +199,6 @@
   animation: topology-signal-drop 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
-/* ReactBits TextType blinking cursor */
-@keyframes text-type-blink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0.18;
-  }
-}
-
-.text-type-cursor {
-  animation: text-type-blink 0.95s steps(1, end) infinite;
-}
-
 .glass-card {
   background-color: color-mix(in srgb, var(--site-bg-elevated) 86%, transparent);
   background-image: linear-gradient(
@@ -359,7 +343,6 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
   }
   .cosmic-shiny-text,
   .topology-pulse-dot,
-  .text-type-cursor,
   .scifi-orbit-cta:hover::after {
     animation: none;
   }
@@ -551,6 +534,7 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
 }
 
 .hero-role-label {
+  min-height: 1lh;
   font-size: var(--hero-role-size);
   line-height: 1.35;
   letter-spacing: 0.08em;

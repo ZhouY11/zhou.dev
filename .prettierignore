@@ -16,3 +16,4 @@ src/components/reactbits/Magnet.tsx
 src/components/reactbits/SpotlightCard.tsx
 src/components/reactbits/StarBorder.tsx
 src/components/reactbits/TargetCursor.tsx
+src/components/reactbits/TextType.tsx

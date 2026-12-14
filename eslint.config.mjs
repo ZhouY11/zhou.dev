@@ -87,15 +87,19 @@ export default defineConfig([
   },
   // Preserve official React Bits registry source for upstream updates.
   {
-    files: ['src/components/reactbits/{BlurText,Magnet,SpotlightCard,TargetCursor}.tsx'],
+    files: ['src/components/reactbits/{BlurText,Magnet,SpotlightCard,TargetCursor,TextType}.tsx'],
     rules: {
       'perfectionist/sort-named-imports': 'off',
       'react-hooks/refs': 'off',
     },
   },
   {
-    files: ['src/components/reactbits/BlurText.tsx'],
+    files: ['src/components/reactbits/{BlurText,TextType}.tsx'],
     rules: { 'react-hooks/set-state-in-effect': 'off' },
+  },
+  {
+    files: ['src/components/reactbits/TextType.tsx'],
+    rules: { 'perfectionist/sort-imports': 'off' },
   },
   {
     files: ['src/components/reactbits/StarBorder.tsx'],
