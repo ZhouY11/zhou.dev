@@ -3,6 +3,7 @@ import type { WorkSummary } from '@/types/work';
 import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
+import BlurHeading from '@/components/shared/BlurHeading';
 import GlassCard from '@/components/shared/GlassCard';
 import {
   clamp01,
@@ -13,7 +14,6 @@ import {
 } from '@/scene/timeline';
 import { readBrowserTouchChromeFlag, resolveNextViewportDimensions } from '@/scene/viewport-lock';
 
-import BlurText from '../reactbits/BlurText';
 import DecryptedText from '../reactbits/DecryptedText';
 import Magnet from '../reactbits/Magnet';
 
@@ -283,8 +283,7 @@ export default function WorkCard({ works }: Props) {
             <p className="font-mono-tabular mb-2 text-xs text-fg-muted">
               <DecryptedText text="THE PLAYGROUND" />
             </p>
-            <BlurText
-              as="h2"
+            <BlurHeading
               id="works-heading"
               text="灵感不止于想象。"
               className="font-heading text-2xl font-semibold tracking-tight text-fg sm:text-4xl"

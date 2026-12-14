@@ -4,8 +4,8 @@ import { ArrowRight, ArrowUpRight, GitBranch, Globe } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useRef, useState } from 'react';
 
-import BlurText from '@/components/reactbits/BlurText';
 import DecryptedText from '@/components/reactbits/DecryptedText';
+import BlurHeading from '@/components/shared/BlurHeading';
 import GlassCard from '@/components/shared/GlassCard';
 
 interface Props {
@@ -34,8 +34,7 @@ export default function ProjectShowcase({ projects }: Props) {
           <p className="font-mono-tabular mb-2 text-xs text-fg-muted">
             <DecryptedText text="BUILT WITH INTENTION" />
           </p>
-          <BlurText
-            as="h2"
+          <BlurHeading
             id="engineering-heading"
             text="一些真实项目中的工程实践。"
             className="max-w-xl font-heading text-2xl font-semibold tracking-tight text-fg sm:text-4xl"

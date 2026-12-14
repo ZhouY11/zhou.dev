@@ -2,23 +2,16 @@ import type { PostSummary } from '@/types/blog';
 
 import { ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion, type Transition } from 'motion/react';
-import {
-  type ReactNode,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import GlassCard from '@/components/shared/GlassCard';
 import { formatDate } from '@/lib/date';
 
 import DecryptedText from '../reactbits/DecryptedText';
+import BlurHeading from '../shared/BlurHeading';
 
 interface Props {
-  children: ReactNode;
   posts: PostSummary[];
 }
 
@@ -35,7 +28,7 @@ function getReducedMotion() {
   return window.matchMedia(REDUCED_MOTION_QUERY).matches;
 }
 
-export default function PostExcerpt({ children, posts }: Props) {
+export default function PostExcerpt({ posts }: Props) {
   const categories = useMemo(
     () => ['全部', ...Array.from(new Set(posts.map((n) => n.category)))],
     [posts],
@@ -74,7 +67,14 @@ export default function PostExcerpt({ children, posts }: Props) {
           <p className="font-mono-tabular mb-2 text-xs text-fg-muted">
             <DecryptedText text="POSTS & THOUGHTS" />
           </p>
-          {children}
+          <BlurHeading
+            id="posts-heading"
+            text="思考的痕迹。"
+            className="font-heading text-2xl font-semibold tracking-tight text-fg sm:text-4xl"
+          />
+          <p className="mt-4 leading-7 text-fg-muted">
+            这里主要记录踩过的坑、工程化、性能优化，以及我正在学习的 AI Agent。
+          </p>
         </div>
 
         {prefersReduced !== null && (
