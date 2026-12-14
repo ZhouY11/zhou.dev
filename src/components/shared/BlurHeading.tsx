@@ -1,20 +1,6 @@
-import { useSyncExternalStore } from 'react';
-
 import BlurText from '@/components/reactbits/BlurText';
 
-const MOTION_QUERY = '(prefers-reduced-motion: no-preference)';
-
-function subscribe(onChange: () => void) {
-  const query = window.matchMedia(MOTION_QUERY);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-
-function canAnimate() {
-  return typeof IntersectionObserver === 'function' && window.matchMedia(MOTION_QUERY).matches;
-}
-
-const serverSnapshot = () => false;
+import { useTextMotion } from './useTextMotion';
 
 interface Props {
   id: string;
@@ -23,7 +9,7 @@ interface Props {
 }
 
 export default function BlurHeading({ id, text, className }: Props) {
-  const animated = useSyncExternalStore(subscribe, canAnimate, serverSnapshot);
+  const animated = useTextMotion();
 
   return (
     <div className={className}>

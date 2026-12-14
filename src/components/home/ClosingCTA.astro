@@ -1,6 +1,6 @@
 ---
-import DecryptedText from '../reactbits/DecryptedText';
 import BlurHeading from '../shared/BlurHeading';
+import DecodeLabel from '../shared/DecodeLabel';
 import ReturnToOriginButton from './ReturnToOriginButton';
 ---
 
@@ -13,7 +13,7 @@ import ReturnToOriginButton from './ReturnToOriginButton';
   <div class="mx-auto max-w-5xl px-5 sm:px-8">
     <div class="mx-auto mb-14 max-w-3xl text-center">
       <p class="font-mono-tabular mb-5 text-xs text-fg-subtle">
-        <DecryptedText client:load text="Keep building" />
+        <DecodeLabel client:load text="Keep building" />
       </p>
       <BlurHeading
         client:load

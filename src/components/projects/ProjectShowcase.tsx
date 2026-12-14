@@ -4,8 +4,8 @@ import { ArrowRight, ArrowUpRight, GitBranch, Globe } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useRef, useState } from 'react';
 
-import DecryptedText from '@/components/reactbits/DecryptedText';
 import BlurHeading from '@/components/shared/BlurHeading';
+import DecodeLabel from '@/components/shared/DecodeLabel';
 import GlassCard from '@/components/shared/GlassCard';
 
 interface Props {
@@ -32,7 +32,7 @@ export default function ProjectShowcase({ projects }: Props) {
       <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="font-mono-tabular mb-2 text-xs text-fg-muted">
-            <DecryptedText text="BUILT WITH INTENTION" />
+            <DecodeLabel text="BUILT WITH INTENTION" />
           </p>
           <BlurHeading
             id="engineering-heading"

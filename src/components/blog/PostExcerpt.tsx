@@ -8,8 +8,8 @@ import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import GlassCard from '@/components/shared/GlassCard';
 import { formatDate } from '@/lib/date';
 
-import DecryptedText from '../reactbits/DecryptedText';
 import BlurHeading from '../shared/BlurHeading';
+import DecodeLabel from '../shared/DecodeLabel';
 
 interface Props {
   posts: PostSummary[];
@@ -65,7 +65,7 @@ export default function PostExcerpt({ posts }: Props) {
       <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-center">
         <div>
           <p className="font-mono-tabular mb-2 text-xs text-fg-muted">
-            <DecryptedText text="POSTS & THOUGHTS" />
+            <DecodeLabel text="POSTS & THOUGHTS" />
           </p>
           <BlurHeading
             id="posts-heading"

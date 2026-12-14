@@ -4,6 +4,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import BlurHeading from '@/components/shared/BlurHeading';
+import DecodeLabel from '@/components/shared/DecodeLabel';
 import GlassCard from '@/components/shared/GlassCard';
 import {
   clamp01,
@@ -14,7 +15,6 @@ import {
 } from '@/scene/timeline';
 import { readBrowserTouchChromeFlag, resolveNextViewportDimensions } from '@/scene/viewport-lock';
 
-import DecryptedText from '../reactbits/DecryptedText';
 import Magnet from '../reactbits/Magnet';
 
 interface SlotRefs {
@@ -281,7 +281,7 @@ export default function WorkCard({ works }: Props) {
         <div className="mx-auto mb-6 flex w-full max-w-6xl shrink-0 flex-col justify-between gap-4 px-5 sm:px-8 md:mb-0 md:flex-row md:items-end">
           <div>
             <p className="font-mono-tabular mb-2 text-xs text-fg-muted">
-              <DecryptedText text="THE PLAYGROUND" />
+              <DecodeLabel text="THE PLAYGROUND" />
             </p>
             <BlurHeading
               id="works-heading"

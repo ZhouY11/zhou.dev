@@ -97,4 +97,11 @@ export default defineConfig([
     files: ['src/components/reactbits/BlurText.tsx'],
     rules: { 'react-hooks/set-state-in-effect': 'off' },
   },
+  {
+    files: ['src/components/reactbits/DecryptedText.tsx'],
+    rules: {
+      'perfectionist/sort-imports': 'off',
+      'perfectionist/sort-named-imports': 'off',
+    },
+  },
 ]);
