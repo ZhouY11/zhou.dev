@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import BlurHeading from '@/components/shared/BlurHeading';
 import DecodeLabel from '@/components/shared/DecodeLabel';
 import GlassCard from '@/components/shared/GlassCard';
+import SiteMagnet from '@/components/shared/SiteMagnet';
 import {
   clamp01,
   computeUnifiedWorkProgress,
@@ -14,8 +15,6 @@ import {
   type WorkSpatialTransform,
 } from '@/scene/timeline';
 import { readBrowserTouchChromeFlag, resolveNextViewportDimensions } from '@/scene/viewport-lock';
-
-import Magnet from '../reactbits/Magnet';
 
 interface SlotRefs {
   article: HTMLElement | null;
@@ -397,7 +396,7 @@ export default function WorkCard({ works }: Props) {
 
                         <div className="flex flex-wrap items-center gap-3">
                           {work.website && (
-                            <Magnet strength={0.15}>
+                            <SiteMagnet variant="workLink">
                               <a
                                 href={work.website}
                                 target="_blank"
@@ -407,7 +406,7 @@ export default function WorkCard({ works }: Props) {
                                 <span>访问线上作品</span>
                                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                               </a>
-                            </Magnet>
+                            </SiteMagnet>
                           )}
                           <a
                             href={work.href}

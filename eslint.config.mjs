@@ -87,7 +87,7 @@ export default defineConfig([
   },
   // Preserve official React Bits registry source for upstream updates.
   {
-    files: ['src/components/reactbits/{BlurText,SpotlightCard,TargetCursor}.tsx'],
+    files: ['src/components/reactbits/{BlurText,Magnet,SpotlightCard,TargetCursor}.tsx'],
     rules: {
       'perfectionist/sort-named-imports': 'off',
       'react-hooks/refs': 'off',

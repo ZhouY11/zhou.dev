@@ -1,11 +1,11 @@
 import { ArrowUp } from 'lucide-react';
 
-import Magnet from '@/components/reactbits/Magnet';
 import StarBorder from '@/components/reactbits/StarBorder';
+import SiteMagnet from '@/components/shared/SiteMagnet';
 
 export default function ReturnToOriginButton() {
   return (
-    <Magnet strength={0.18}>
+    <SiteMagnet>
       <StarBorder
         as="a"
         href="#main-content"
@@ -36,6 +36,6 @@ export default function ReturnToOriginButton() {
         </span>
         <span className="text-sm font-medium tracking-wide">回到视界起点</span>
       </StarBorder>
-    </Magnet>
+    </SiteMagnet>
   );
 }
