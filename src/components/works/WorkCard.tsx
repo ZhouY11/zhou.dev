@@ -1,8 +1,9 @@
 import type { WorkSummary } from '@/types/work';
 
 import { ArrowUpRight } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
+import GlassCard from '@/components/shared/GlassCard';
 import {
   clamp01,
   computeUnifiedWorkProgress,
@@ -28,7 +29,20 @@ interface SlotRefs {
 interface Props {
   works: WorkSummary[];
 }
+
+const STAGE_MEDIA = '(min-width: 48rem) and (prefers-reduced-motion: no-preference)';
+
+function subscribeStage(onChange: () => void) {
+  const media = window.matchMedia(STAGE_MEDIA);
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
+}
+
+const canAnimateStage = () => window.matchMedia(STAGE_MEDIA).matches;
+const renderStaticStage = () => false;
+
 export default function WorkCard({ works }: Props) {
+  const animated = useSyncExternalStore(subscribeStage, canAnimateStage, renderStaticStage);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const stableViewportRef = useRef({ width: 1440, height: 900 });
   const [activeIndex, setActiveIndex] = useState(0);
@@ -49,9 +63,9 @@ export default function WorkCard({ works }: Props) {
     const stageEl = stageRef.current;
     if (!stageEl) return;
 
-    if (window.innerWidth < 768) {
+    if (!animated) {
       slotRefs.current[targetIndex]?.article?.scrollIntoView({
-        behavior: 'smooth',
+        behavior: 'instant',
         block: 'center',
       });
       return;
@@ -97,13 +111,9 @@ export default function WorkCard({ works }: Props) {
       height: Math.max(Math.round(window.innerHeight), 1),
     };
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isNarrow = () => stableViewportRef.current.width < 768;
-
     const computeRawStageProgress = () => {
       const rect = stageEl.getBoundingClientRect();
       const vh = Math.max(stableViewportRef.current.height, 1);
-      // Enter smoothly as stage enters upper half, finish cleanly at sticky runway tail
       const startY = vh * 0.45;
       const endY = -Math.max(rect.height - vh, vh);
       return clamp01((startY - rect.top) / Math.max(startY - endY, 1));
@@ -118,7 +128,7 @@ export default function WorkCard({ works }: Props) {
     const renderSlots = (progress: number) => {
       const slots = slotRefs.current;
 
-      if (prefersReducedMotion || isNarrow()) {
+      if (!animated) {
         slots.forEach((slot) => {
           if (slot.article) {
             slot.article.style.zIndex = '';
@@ -180,7 +190,7 @@ export default function WorkCard({ works }: Props) {
       const dt = lastTime === null ? 0 : Math.min(Math.max((now - lastTime) / 1000, 0.001), 0.05);
       lastTime = now;
 
-      if (prefersReducedMotion || isNarrow()) {
+      if (!animated) {
         renderSlots(targetProgress);
         return;
       }
@@ -248,7 +258,7 @@ export default function WorkCard({ works }: Props) {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
     };
-  }, [works.length]);
+  }, [animated, works.length]);
 
   if (works.length === 0) return null;
 
@@ -256,9 +266,17 @@ export default function WorkCard({ works }: Props) {
     /* Unified Continuous Exhibition Runway */
     <div
       ref={stageRef}
-      className={`relative ${works.length <= 1 ? 'md:h-[185svh]' : 'md:h-[380svh]'}`}
+      className={
+        animated ? (works.length <= 1 ? 'relative h-[185svh]' : 'relative h-[380svh]') : 'relative'
+      }
     >
-      <div className="md:sticky md:top-0 md:flex md:h-svh md:flex-col md:justify-between md:overflow-x-clip md:pt-20 md:pb-6">
+      <div
+        className={
+          animated
+            ? 'sticky top-0 flex h-svh flex-col justify-between overflow-x-clip pt-20 pb-6'
+            : undefined
+        }
+      >
         {/* Header pinned cleanly inside the top of the sticky stage on desktop */}
         <div className="mx-auto mb-6 flex w-full max-w-6xl shrink-0 flex-col justify-between gap-4 px-5 sm:px-8 md:mb-0 md:flex-row md:items-end">
           <div>
@@ -303,7 +321,7 @@ export default function WorkCard({ works }: Props) {
         </div>
 
         {/* 3D Continuous Overlapping Work Cards */}
-        <div className="relative w-full md:flex md:flex-1 md:items-center">
+        <div className={animated ? 'relative flex w-full flex-1 items-center' : 'relative w-full'}>
           {works.map((work, index) => {
             const isVisualLeft = index % 2 === 0;
             return (
@@ -314,12 +332,12 @@ export default function WorkCard({ works }: Props) {
                 }}
                 onFocus={() => {
                   const slot = slotRefs.current[index];
-                  if (window.innerWidth >= 768 && !slot.latestTf?.isInteractive) {
+                  if (animated && !slot.latestTf?.isInteractive) {
                     scrollToWork(index);
                   }
                 }}
                 aria-label={work.title}
-                className="relative py-8 md:absolute md:inset-0 md:flex md:items-center md:py-0"
+                className={animated ? 'absolute inset-0 flex items-center' : 'relative py-8'}
               >
                 <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
                   <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12 md:gap-10">
@@ -342,19 +360,11 @@ export default function WorkCard({ works }: Props) {
                         slotRefs.current[index].panel = el;
                       }}
                       data-work-part="panel"
-                      onPointerMove={(e) => {
-                        const box = e.currentTarget.getBoundingClientRect();
-                        e.currentTarget.style.setProperty(
-                          '--glass-mx',
-                          `${e.clientX - box.left}px`,
-                        );
-                        e.currentTarget.style.setProperty('--glass-my', `${e.clientY - box.top}px`);
-                      }}
-                      className={`will-change-transform md:col-span-5 md:opacity-0 motion-reduce:md:opacity-100 ${
+                      className={`will-change-transform md:col-span-5 ${
                         isVisualLeft ? 'md:order-2' : 'md:order-1'
                       }`}
                     >
-                      <div className="liquid-glass rounded-surface p-6 sm:p-7">
+                      <GlassCard className="p-6! sm:p-7!">
                         <div className="font-mono-tabular mb-2.5 flex items-center gap-2 text-xs text-fg-muted">
                           <span>{toIndexLabel(index + 1)}</span>
                           <span aria-hidden="true">·</span>
@@ -407,7 +417,7 @@ export default function WorkCard({ works }: Props) {
                             作品详情
                           </a>
                         </div>
-                      </div>
+                      </GlassCard>
                     </div>
                   </div>
                 </div>
@@ -454,7 +464,7 @@ function WorkCardVisual({
         onTiltTargetChange(-ny * 3.2, nx * 4.2);
       }}
       onPointerLeave={() => onTiltTargetChange(0, 0)}
-      className={`will-change-transform md:col-span-7 md:opacity-0 motion-reduce:md:opacity-100 ${
+      className={`will-change-transform md:col-span-7 ${
         isVisualLeft ? 'md:order-1' : 'md:order-2'
       }`}
     >

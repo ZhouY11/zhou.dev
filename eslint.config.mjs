@@ -85,9 +85,9 @@ export default defineConfig([
       'react-hooks/refs': 'off',
     },
   },
-  // Preserve the React Bits Target Cursor registry source for upstream updates.
+  // Preserve official React Bits registry source for upstream updates.
   {
-    files: ['src/components/reactbits/TargetCursor.tsx'],
+    files: ['src/components/reactbits/{SpotlightCard,TargetCursor}.tsx'],
     rules: {
       'perfectionist/sort-named-imports': 'off',
       'react-hooks/refs': 'off',
