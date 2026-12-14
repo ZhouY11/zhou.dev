@@ -1,6 +1,6 @@
 import { ArrowDown } from 'lucide-react';
 
-import Magnet from '@/components/reactbits/Magnet';
+import SiteMagnet from '@/components/shared/SiteMagnet';
 
 export default function OrbitEnterButton() {
   const handleEnterOrbit = () => {
@@ -11,7 +11,7 @@ export default function OrbitEnterButton() {
   };
 
   return (
-    <Magnet strength={0.18}>
+    <SiteMagnet>
       <button
         type="button"
         onClick={handleEnterOrbit}
@@ -75,6 +75,6 @@ export default function OrbitEnterButton() {
           aria-hidden="true"
         />
       </button>
-    </Magnet>
+    </SiteMagnet>
   );
 }

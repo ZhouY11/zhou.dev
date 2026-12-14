@@ -1,6 +1,6 @@
 ---
-import BlurText from '../reactbits/BlurText';
-import DecryptedText from '../reactbits/DecryptedText';
+import BlurHeading from '../shared/BlurHeading';
+import DecodeLabel from '../shared/DecodeLabel';
 import ReturnToOriginButton from './ReturnToOriginButton';
 ---
 
@@ -13,11 +13,10 @@ import ReturnToOriginButton from './ReturnToOriginButton';
   <div class="mx-auto max-w-5xl px-5 sm:px-8">
     <div class="mx-auto mb-14 max-w-3xl text-center">
       <p class="font-mono-tabular mb-5 text-xs text-fg-subtle">
-        <DecryptedText client:load text="Keep building" />
+        <DecodeLabel client:load text="Keep building" />
       </p>
-      <BlurText
+      <BlurHeading
         client:load
-        as="h2"
         id="horizon-heading"
         text="持续构建，也持续记录。"
         className="mb-5 font-heading text-2xl leading-snug font-semibold tracking-tight text-fg drop-shadow-[0_2px_18px_color-mix(in_srgb,_var(--site-bg)_85%,_transparent)] sm:text-4xl md:text-[2.75rem]"

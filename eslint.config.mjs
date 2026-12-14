@@ -85,12 +85,31 @@ export default defineConfig([
       'react-hooks/refs': 'off',
     },
   },
-  // Preserve the React Bits Target Cursor registry source for upstream updates.
+  // Preserve official React Bits registry source for upstream updates.
   {
-    files: ['src/components/reactbits/TargetCursor.tsx'],
+    files: ['src/components/reactbits/{BlurText,Magnet,SpotlightCard,TargetCursor,TextType}.tsx'],
     rules: {
       'perfectionist/sort-named-imports': 'off',
       'react-hooks/refs': 'off',
+    },
+  },
+  {
+    files: ['src/components/reactbits/{BlurText,TextType}.tsx'],
+    rules: { 'react-hooks/set-state-in-effect': 'off' },
+  },
+  {
+    files: ['src/components/reactbits/TextType.tsx'],
+    rules: { 'perfectionist/sort-imports': 'off' },
+  },
+  {
+    files: ['src/components/reactbits/StarBorder.tsx'],
+    rules: { 'no-useless-assignment': 'off', 'react-hooks/refs': 'off' },
+  },
+  {
+    files: ['src/components/reactbits/DecryptedText.tsx'],
+    rules: {
+      'perfectionist/sort-imports': 'off',
+      'perfectionist/sort-named-imports': 'off',
     },
   },
 ]);

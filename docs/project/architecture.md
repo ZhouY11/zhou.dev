@@ -36,7 +36,17 @@ The homepage expresses Zhou.dev's personal brand through the black-hole scene, w
 
 Bring in individual source components as needed and adapt their styling to the shared site tokens. The shadcn CLI can copy registry source from either library. [React Bits installation](https://reactbits.dev/get-started/installation) · [Liquid Glass UI installation](https://liquidglass.onemorethink.dev/docs/installation)
 
-Store React Bits component source in `src/components/reactbits/` and import it through `@/components/reactbits/`. When installing from the official React Bits registry with shadcn, pass `--path src/components/reactbits`. Keep site-specific integration in the feature directory that owns it, such as `src/components/layout/SiteCursor.tsx`.
+#### React Bits source and site wrappers
+
+Install official React Bits components with shadcn and pass `--path src/components/reactbits`. Import them through `@/components/reactbits/` and keep the installed source verbatim, including any companion styles. When replacing a local imitation, remove it after migrating its callers. Scope formatting and lint exceptions to the official files that need them. [React Bits installation](https://reactbits.dev/get-started/installation)
+
+Keep feature-specific wrappers in the directory that owns them. For example, `SiteCursor` wraps `TargetCursor` in the shared layout and owns cursor selectors and availability. Put site components used across features in `src/components/shared/`. Recheck both the wrapper and file integrity when upgrading registry source.
+
+`GlassCard` wraps the official `SpotlightCard` and supplies the frosted surface, brand tint, and static treatment for reduced motion and non-hover inputs. The homepage project detail, work information panels, and article list each use this surface inside their existing React islands. Callers own content spacing, links, and layout transitions. The article list shares one card across its rows. [React Bits Spotlight Card](https://reactbits.dev/components/spotlight-card)
+
+`BlurHeading` renders the works, projects, writing, and closing section titles as native headings in the initial HTML. When motion is enabled it adds a decorative React Bits `BlurText` reveal as each title enters the viewport. Chinese headings stagger by character and wrap within the available width. Reduced motion uses the plain heading. [React Bits Blur Text](https://reactbits.dev/text-animations/blur-text)
+
+`DecodeLabel` uses the official `DecryptedText` for the English labels above those headings. Labels resolve from left to right on first view. On hover, only glyphs near the pointer scramble and settle as it moves away. The initial HTML and reduced-motion presentation show the original text. [React Bits Decrypted Text](https://reactbits.dev/text-animations/decrypted-text)
 
 The migration adds source maintenance and per-component dependency review. Liquid Glass UI uses WebGL2 and ships CSS fallback behavior. Measure its hydration, main-thread and GPU costs alongside the Three.js scene on desktop and mobile. Verify readable controls and focus indicators with the CSS fallback, reduced motion, and failed enhancement. Keep core content and destination links available in Astro-rendered HTML. [Liquid Glass UI rendering and fallback](https://liquidglass.onemorethink.dev/)
 

@@ -1,5 +1,5 @@
-import ElectricLogo from '@/components/reactbits/ElectricLogo';
-import Magnet from '@/components/reactbits/Magnet';
+import ElectricLogo from '@/components/brand/ElectricLogo';
+import SiteMagnet from '@/components/shared/SiteMagnet';
 
 interface BrandLogoProps {
   compact?: boolean;
@@ -25,7 +25,7 @@ export default function BrandLogo({ compact = false }: BrandLogoProps) {
   }
 
   return (
-    <Magnet strength={0.12}>
+    <SiteMagnet variant="brand">
       <a
         href="/"
         aria-label="zhou. 首页"
@@ -33,6 +33,6 @@ export default function BrandLogo({ compact = false }: BrandLogoProps) {
       >
         <ZhouBrandMark />
       </a>
-    </Magnet>
+    </SiteMagnet>
   );
 }

@@ -3,62 +3,6 @@
  * All material colors derive from the fixed site semantic theme.
  */
 @layer components {
-  .liquid-glass {
-    position: relative;
-    background:
-      radial-gradient(
-        420px circle at var(--glass-mx, 50%) var(--glass-my, 0%),
-        color-mix(in srgb, var(--site-brand) 14%, transparent),
-        color-mix(in srgb, var(--site-accent) 4%, transparent) 42%,
-        transparent 72%
-      ),
-      linear-gradient(
-        155deg,
-        color-mix(in srgb, var(--site-bg-muted) 78%, transparent) 0%,
-        color-mix(in srgb, var(--site-bg-elevated) 86%, transparent) 55%,
-        color-mix(in srgb, var(--site-bg-elevated) 80%, transparent) 100%
-      );
-    border: 1px solid color-mix(in srgb, var(--site-fg) 14%, transparent);
-    box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--site-highlight) 20%, transparent),
-      inset 0 -1px 0 color-mix(in srgb, var(--site-brand) 6%, transparent),
-      inset 1px 0 0 color-mix(in srgb, var(--site-highlight) 6%, transparent),
-      0 24px 56px -18px color-mix(in srgb, var(--site-shadow) 78%, transparent);
-    transition:
-      border-color 220ms var(--site-ease-material),
-      transform 260ms var(--site-ease-material),
-      box-shadow 260ms var(--site-ease-material);
-  }
-
-  .liquid-glass::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--site-highlight) 28%, transparent) 0%,
-      color-mix(in srgb, var(--site-brand) 10%, transparent) 38%,
-      color-mix(in srgb, var(--site-accent) 4%, transparent) 68%,
-      color-mix(in srgb, var(--site-highlight) 16%, transparent) 100%
-    );
-    -webkit-mask:
-      linear-gradient(var(--site-highlight) 0 0) content-box,
-      linear-gradient(var(--site-highlight) 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-
-  .liquid-glass:hover {
-    border-color: color-mix(in srgb, var(--site-fg) 24%, transparent);
-    box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--site-highlight) 28%, transparent),
-      inset 0 -1px 0 color-mix(in srgb, var(--site-brand) 10%, transparent),
-      0 28px 64px -18px color-mix(in srgb, var(--site-shadow) 85%, transparent);
-  }
-
   .liquid-glass-popover {
     background:
       radial-gradient(
@@ -237,19 +181,6 @@
   animation: cosmic-shiny-sweep 5.6s linear infinite;
 }
 
-@keyframes star-border-orbit {
-  0% {
-    transform: translate(-50%, -50%) rotate(0deg);
-  }
-  100% {
-    transform: translate(-50%, -50%) rotate(360deg);
-  }
-}
-
-.star-border-beam {
-  animation: star-border-orbit 6s linear infinite;
-}
-
 @keyframes topology-signal-drop {
   0% {
     transform: translateY(-6px);
@@ -268,20 +199,31 @@
   animation: topology-signal-drop 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
-/* ReactBits TextType blinking cursor */
-@keyframes text-type-blink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0.18;
+.glass-card {
+  background-color: color-mix(in srgb, var(--site-bg-elevated) 86%, transparent);
+  background-image: linear-gradient(
+    145deg,
+    var(--site-border),
+    var(--site-brand-soft) 36%,
+    transparent 72%
+  );
+  box-shadow:
+    inset 0 1px 0 var(--site-border-strong),
+    0 18px 40px -24px color-mix(in srgb, var(--site-shadow) 75%, transparent);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-card {
+    background-color: color-mix(in srgb, var(--site-bg-elevated) 58%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(130%);
+    backdrop-filter: blur(18px) saturate(130%);
   }
 }
 
-.text-type-cursor {
-  animation: text-type-blink 0.95s steps(1, end) infinite;
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .glass-card {
+    --glass-card-spotlight: transparent;
+  }
 }
 
 /* Home article filter styling for the Liquid Glass UI registry component. */
@@ -333,23 +275,6 @@
   --tw-ring-color: transparent;
   outline: 2px solid var(--site-ring);
   outline-offset: 2px;
-}
-
-.post-excerpt-list {
-  position: relative;
-  overflow: clip;
-  border: 1px solid var(--site-border);
-  border-radius: var(--site-radius-surface);
-  background:
-    linear-gradient(155deg, var(--site-brand-soft), transparent 21rem),
-    color-mix(in srgb, var(--site-bg-elevated) 89%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--site-fg) 8%, transparent),
-    0 8px 28px color-mix(in srgb, var(--site-shadow) 24%, transparent);
-}
-
-.post-excerpt-list:empty {
-  display: none;
 }
 
 .post-excerpt-list article + article {
@@ -405,21 +330,19 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .post-category-tabs > canvas {
+  .post-category-tabs > canvas,
+  .return-to-origin > canvas {
     display: none;
   }
   .post-category-tab-highlight {
     opacity: 1;
   }
   .post-category-tabs [role='radio'],
-  .liquid-glass,
   .liquid-glass-button {
     transition: none;
   }
   .cosmic-shiny-text,
-  .star-border-beam,
   .topology-pulse-dot,
-  .text-type-cursor,
   .scifi-orbit-cta:hover::after {
     animation: none;
   }
@@ -611,6 +534,7 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
 }
 
 .hero-role-label {
+  min-height: 1lh;
   font-size: var(--hero-role-size);
   line-height: 1.35;
   letter-spacing: 0.08em;

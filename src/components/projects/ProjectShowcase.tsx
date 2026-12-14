@@ -4,9 +4,9 @@ import { ArrowRight, ArrowUpRight, GitBranch, Globe } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useRef, useState } from 'react';
 
-import BlurText from '@/components/reactbits/BlurText';
-import DecryptedText from '@/components/reactbits/DecryptedText';
-import SpotlightCard from '@/components/reactbits/SpotlightCard';
+import BlurHeading from '@/components/shared/BlurHeading';
+import DecodeLabel from '@/components/shared/DecodeLabel';
+import GlassCard from '@/components/shared/GlassCard';
 
 interface Props {
   projects: ProjectSummary[];
@@ -32,10 +32,9 @@ export default function ProjectShowcase({ projects }: Props) {
       <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="font-mono-tabular mb-2 text-xs text-fg-muted">
-            <DecryptedText text="BUILT WITH INTENTION" />
+            <DecodeLabel text="BUILT WITH INTENTION" />
           </p>
-          <BlurText
-            as="h2"
+          <BlurHeading
             id="engineering-heading"
             text="一些真实项目中的工程实践。"
             className="max-w-xl font-heading text-2xl font-semibold tracking-tight text-fg sm:text-4xl"
@@ -54,7 +53,6 @@ export default function ProjectShowcase({ projects }: Props) {
         </a>
       </div>
 
-      {/* Master-Detail Project Explorer: Left Selector List + Right Interactive SpotlightCard */}
       <div className="grid grid-cols-1 items-start gap-6 border-t border-highlight/12 pt-8 sm:pt-10 lg:grid-cols-12 lg:gap-10">
         {/* Left: Independent Project Selector Rail */}
         <div role="tablist" aria-label="选择工程实践项目" className="space-y-3 lg:col-span-5">
@@ -149,12 +147,7 @@ export default function ProjectShowcase({ projects }: Props) {
 
         {/* Right: Active Project Summary Detail Stage */}
         <div className="lg:col-span-7">
-          <SpotlightCard
-            className="rounded-surface border border-highlight/14 bg-bg-elevated/92 p-6 backdrop-blur-md sm:p-8"
-            spotlightColor="color-mix(in srgb, var(--site-brand) 16%, transparent)"
-            borderGlowColor="color-mix(in srgb, var(--site-fg) 30%, transparent)"
-            radius={380}
-          >
+          <GlassCard className="p-6! sm:p-8!">
             <AnimatePresence initial={false} mode="wait">
               <motion.div
                 key={activeProject.id}
@@ -273,7 +266,7 @@ export default function ProjectShowcase({ projects }: Props) {
                 </div>
               </motion.div>
             </AnimatePresence>
-          </SpotlightCard>
+          </GlassCard>
         </div>
       </div>
     </div>

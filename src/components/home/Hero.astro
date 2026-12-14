@@ -1,6 +1,6 @@
 ---
-import TextType from '../reactbits/TextType';
 import HeroNarrativeHud from './HeroNarrativeHud';
+import HeroRoleText from './HeroRoleText';
 import OrbitEnterButton from './OrbitEnterButton';
 
 const HERO_TYPEWRITER_LINES = [
@@ -21,15 +21,7 @@ const HERO_TYPEWRITER_LINES = [
         data-interactive-ui="true"
       >
         <p class="hero-role-label font-mono-tabular text-brand">
-          <TextType
-            client:load
-            texts={HERO_TYPEWRITER_LINES}
-            typingSpeed={42}
-            deletingSpeed={20}
-            pauseDuration={2400}
-            initialDelay={500}
-            cursorCharacter="_"
-          />
+          <HeroRoleText client:load lines={HERO_TYPEWRITER_LINES} />
         </p>
 
         <h1 class="hero-display-title font-heading font-semibold text-fg">
