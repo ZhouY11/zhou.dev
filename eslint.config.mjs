@@ -98,6 +98,10 @@ export default defineConfig([
     rules: { 'react-hooks/set-state-in-effect': 'off' },
   },
   {
+    files: ['src/components/reactbits/StarBorder.tsx'],
+    rules: { 'no-useless-assignment': 'off', 'react-hooks/refs': 'off' },
+  },
+  {
     files: ['src/components/reactbits/DecryptedText.tsx'],
     rules: {
       'perfectionist/sort-imports': 'off',

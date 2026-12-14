@@ -13,4 +13,5 @@ src/components/liquid-glass/
 src/components/reactbits/BlurText.tsx
 src/components/reactbits/DecryptedText.tsx
 src/components/reactbits/SpotlightCard.tsx
+src/components/reactbits/StarBorder.tsx
 src/components/reactbits/TargetCursor.tsx

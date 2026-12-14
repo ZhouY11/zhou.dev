@@ -181,19 +181,6 @@
   animation: cosmic-shiny-sweep 5.6s linear infinite;
 }
 
-@keyframes star-border-orbit {
-  0% {
-    transform: translate(-50%, -50%) rotate(0deg);
-  }
-  100% {
-    transform: translate(-50%, -50%) rotate(360deg);
-  }
-}
-
-.star-border-beam {
-  animation: star-border-orbit 6s linear infinite;
-}
-
 @keyframes topology-signal-drop {
   0% {
     transform: translateY(-6px);
@@ -359,7 +346,8 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .post-category-tabs > canvas {
+  .post-category-tabs > canvas,
+  .return-to-origin > canvas {
     display: none;
   }
   .post-category-tab-highlight {
@@ -370,7 +358,6 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
     transition: none;
   }
   .cosmic-shiny-text,
-  .star-border-beam,
   .topology-pulse-dot,
   .text-type-cursor,
   .scifi-orbit-cta:hover::after {
