@@ -20,6 +20,7 @@ import {
   stepHorizonPlaybackState,
   stepPulseParticle,
   stepRipples,
+  stepSmoothedScrollProgress,
   trySpawnRipple,
 } from './timeline';
 
@@ -228,14 +229,21 @@ test('horizon playback state rolls back invisibly then finalizes on wheel scroll
   assert.equal(midReturn.resetElapsed, false);
   assert.equal(midReturn.holdElapsedAtZero, false);
 
-  // Arriving back at Hero origin completes full runtime rollback and clears latched flags
+  // Arriving near Hero origin completes rollback without snapping across a visible size gap
   const arrival = stepHorizonPlaybackState(state, 0.0, 0.015);
   assert.equal(arrival.resetElapsed, true);
   assert.equal(arrival.clearTransients, true);
-  assert.equal(arrival.snapScrollToTarget, true);
+  assert.equal(arrival.snapScrollToTarget, false);
   assert.equal(arrival.didHeroArrivalReset, true);
   assert.equal(state.hasCrossedHorizon, false);
   assert.equal(state.didInvisiblePreReset, false);
+
+  // Snaps only once within sub-pixel tolerance
+  const stateTiny = createHorizonPlaybackState();
+  stepHorizonPlaybackState(stateTiny, 0.68, 0.64);
+  const subPixelArrival = stepHorizonPlaybackState(stateTiny, 0.0, 0.0002);
+  assert.equal(subPixelArrival.snapScrollToTarget, true);
+  assert.equal(subPixelArrival.didHeroArrivalReset, true);
 
   // Next frame at Hero stays unlocked and ticks normally from 0
   const postArrival = stepHorizonPlaybackState(state, 0.0, 0.0);
@@ -258,7 +266,7 @@ test('horizon playback state holds elapsed cleanly during shortcut return and re
 
   const landing = stepHorizonPlaybackState(state, 0.0, 0.02);
   assert.equal(landing.resetElapsed, true);
-  assert.equal(landing.snapScrollToTarget, true);
+  assert.equal(landing.snapScrollToTarget, false);
   assert.equal(landing.didHeroArrivalReset, true);
   assert.equal(landing.holdElapsedAtZero, false);
   assert.equal(state.hasCrossedHorizon, false);
@@ -437,4 +445,61 @@ test('black hole responds immediately during initial scroll into frosted-glass h
 
   assert.ok(atEarlyCruise.camZ < atGlassThreshold.camZ - 0.32);
   assert.ok(atEarlyCruise.coreDiamFrac > atGlassThreshold.coreDiamFrac + 0.028);
+});
+
+test('returning from bottom to top never causes a black-hole size snap on arrival or slow frames', () => {
+  const bhWorld = new THREE.Vector3(0.88, 0.32, 0.0);
+  const playback = createHorizonPlaybackState();
+  stepHorizonPlaybackState(playback, 1.0, 1.0);
+
+  const diamAt = (t: number) => {
+    const st = computeNarrativeState(t);
+    const fr = computeHeroViewportFraming(1440, 900, t, 0.95);
+    const cam = new THREE.PerspectiveCamera(st.cameraFov, 1440 / 900, 0.1, 120);
+    cam.position.set(
+      st.cameraPosition[0] + fr.camXOffset,
+      st.cameraPosition[1] + fr.camYOffset,
+      st.cameraPosition[2] + fr.camZOffset,
+    );
+    cam.lookAt(
+      st.cameraLookAt[0] + fr.lookXOffset,
+      st.cameraLookAt[1] + fr.lookYOffset,
+      st.cameraLookAt[2] + fr.lookZOffset,
+    );
+    cam.rotateZ(st.cameraRoll);
+    cam.updateMatrixWorld();
+    const dist = cam.position.distanceTo(bhWorld);
+    const halfH = dist * Math.tan((cam.fov * Math.PI) / 360);
+    return ((0.95 * st.blackHoleScale) / halfH) * 900;
+  };
+
+  let smoothed = 1.0;
+  let prevDiam = diamAt(smoothed);
+  for (let f = 1; f <= 260; f++) {
+    // Alternate normal 60fps and occasional 80ms frame hiccup
+    const dt = f % 9 === 0 ? 0.08 : 0.016;
+    smoothed = stepSmoothedScrollProgress(smoothed, 0.0, dt, false);
+    const rb = stepHorizonPlaybackState(playback, 0.0, smoothed);
+    if (rb.snapScrollToTarget) {
+      smoothed = 0.0;
+    }
+    const nextDiam = diamAt(smoothed);
+    // Throughout the visible Phase 01-03 cruise (t <= 0.30), relative size step stays gradual even across 80ms frame hiccups
+    if (smoothed <= 0.3) {
+      const relDelta = Math.abs(nextDiam - prevDiam) / Math.max(prevDiam, 1);
+      assert.ok(
+        relDelta < 0.068,
+        `Expected smooth return without snap at f=${f}, t=${smoothed.toFixed(4)}: ${prevDiam.toFixed(1)} -> ${nextDiam.toFixed(1)} (${(relDelta * 100).toFixed(2)}%)`,
+      );
+    }
+    if (smoothed <= 0.03) {
+      assert.ok(
+        Math.abs(nextDiam - prevDiam) < 12,
+        `Expected smooth arrival near origin at f=${f}, t=${smoothed.toFixed(4)}: ${prevDiam.toFixed(1)} -> ${nextDiam.toFixed(1)}`,
+      );
+    }
+    prevDiam = nextDiam;
+    if (smoothed === 0) break;
+  }
+  assert.equal(smoothed, 0);
 });

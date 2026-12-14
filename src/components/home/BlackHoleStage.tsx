@@ -40,6 +40,7 @@ import {
   stepHorizonPlaybackState,
   stepPulseParticle,
   stepRipples,
+  stepSmoothedScrollProgress,
   trySpawnRipple,
 } from '@/scene/timeline';
 import { readBrowserTouchChromeFlag, resolveNextViewportDimensions } from '@/scene/viewport-lock';
@@ -867,13 +868,12 @@ export default function BlackHoleStage({ mode = 'full', onPhaseUpdate }: BlackHo
       const motionScale = prefersReducedMotion ? 0.15 : 1.0;
       ambientElapsed += rawDt * motionScale;
 
-      // Smooth cinematic crane scroll inertia with weighty orbital momentum
-      const scrollLambda = prefersReducedMotion ? 16 : 3.8;
-      smoothedScrollProgress = damp(
+      // Smooth cinematic crane scroll inertia with bounded reverse transit velocity
+      smoothedScrollProgress = stepSmoothedScrollProgress(
         smoothedScrollProgress,
         targetScrollProgress,
-        scrollLambda,
         rawDt,
+        prefersReducedMotion,
       );
 
       smoothMouseX = damp(smoothMouseX, targetMouseX, 5.5, rawDt);
@@ -920,7 +920,7 @@ export default function BlackHoleStage({ mode = 'full', onPhaseUpdate }: BlackHo
       }
 
       if (rollback.resetElapsed) {
-        if (!rollback.didHeroArrivalReset || wasShortcutReturn || bhElapsed <= 0.45) {
+        if (!rollback.didHeroArrivalReset || wasShortcutReturn) {
           bhElapsed = 0;
         }
       }
