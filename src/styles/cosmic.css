@@ -52,7 +52,7 @@
       transparent 70%
     ),
     radial-gradient(
-      circle 16% at 66% 36%,
+      circle 12vmin at 66% 36%,
       var(--site-bg) 42%,
       color-mix(in srgb, var(--site-fg) 34%, transparent) 47%,
       color-mix(in srgb, var(--site-brand) 12%, transparent) 56%,
@@ -192,6 +192,50 @@
   }
 }
 
+/* Keep the afterglow behind the reading sections without washing out small text. */
+.home-reading {
+  --reading-shade: color-mix(in srgb, var(--site-bg) 56%, transparent);
+  position: relative;
+  background: var(--reading-shade);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+
+.home-reading::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  height: 20svh;
+  background: linear-gradient(transparent, var(--reading-shade));
+  pointer-events: none;
+}
+
+.home-reading :is(a, button),
+body:has(.home-reading) footer a {
+  scroll-margin-block: calc(5.5rem + env(safe-area-inset-top)) 1rem;
+}
+
+/* Land in the first work's readable interval, past the stage's entrance. */
+#works:has([data-pinned]) {
+  scroll-margin-top: calc(-6rem - 18svh);
+}
+
+.home-reading .blur-text {
+  text-wrap: balance;
+}
+
+/* Scale the homepage's existing type and content measures on large displays. */
+@media (min-width: 96rem) and (min-height: 56rem) {
+  body:has(.home-reading) {
+    --container-6xl: clamp(72rem, 66vw, 88rem);
+    --text-xs: clamp(0.75rem, 0.7vw, 0.875rem);
+    --text-sm: clamp(0.875rem, 0.8vw, 1rem);
+    --text-base: clamp(1rem, 0.9vw, 1.125rem);
+    --text-xl: clamp(1.25rem, 1.15vw, 1.5rem);
+    --text-2xl: clamp(1.5rem, 1.4vw, 1.75rem);
+    --text-4xl: clamp(2.25rem, 2vw, 2.75rem);
+  }
+}
+
 .post-category-filter {
   flex: none;
   align-self: flex-start;
@@ -217,7 +261,7 @@
 }
 
 .post-category-filter ul {
-  --gn-x: clamp(0.55rem, 4vw - 0.25rem, 0.9375rem);
+  --gn-x: clamp(0.5rem, 4vw - 0.25rem, 0.9375rem);
   --gn-muted: var(--site-fg-secondary);
   --gn-ink: var(--site-fg);
 }
@@ -240,7 +284,7 @@
   background: var(--site-brand);
 }
 
-@media (min-width: 48rem) {
+@media (min-width: 64rem) {
   .post-category-filter {
     align-self: center;
     max-width: calc(55% + 2rem);
@@ -261,8 +305,8 @@
 
 .orbit-enter {
   gap: 0.75rem;
-  padding: 0.75rem 1.375rem 0.75rem 1.125rem;
-  font-size: 0.9375rem;
+  padding: 0.8em 1.45em 0.8em 1.2em;
+  font-size: clamp(0.9375rem, 0.9vw, 1.125rem);
   font-weight: 600;
   letter-spacing: 0.06em;
   background-image: radial-gradient(
@@ -316,7 +360,7 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
 
 /* ============================================================================
  * Hero Responsive Cinematic Composition System
- * Synchronized with src/scene/heroComposition.ts (A: Desktop, B: Tablet Portrait,
+ * Synchronized with src/scene/hero-composition.ts (A: Desktop, B: Tablet Portrait,
  * C: Mobile Portrait, D: Short / Compressed Viewport)
  * ============================================================================ */
 :root {
@@ -324,13 +368,12 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
   --hero-safe-x: 6vw;
   --hero-top-safe: 5.25rem;
   --hero-bottom-safe: clamp(1.35rem, 4.2svh, 2.5rem);
-  --hero-stage-height: 100svh;
   --hero-content-max-w: 100%;
   --hero-bio-max-w: 30rem;
   --hero-role-size: 0.75rem;
-  --hero-title-size: clamp(26px, 8.4vw, 42px);
-  --hero-title-leading: 1.18;
-  --hero-bio-size: clamp(0.84375rem, 3.6vw, 0.96875rem);
+  --hero-title-size: clamp(1.5rem, 8vw, 2.625rem);
+  --hero-title-leading: 1.2;
+  --hero-bio-size: clamp(0.9375rem, 3.9vw, 1rem);
   --hero-gap-role: 0.55rem;
   --hero-gap-title: 0.85rem;
   --hero-gap-bio: 1.35rem;
@@ -342,13 +385,12 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
     --hero-safe-x: 7vw;
     --hero-top-safe: 6rem;
     --hero-bottom-safe: clamp(2.25rem, 5.5svh, 4rem);
-    --hero-stage-height: 100svh;
     --hero-content-max-w: min(82vw, 42rem);
-    --hero-bio-max-w: 36rem;
+    --hero-bio-max-w: 32rem;
     --hero-role-size: clamp(0.75rem, 1.3vw, 0.9375rem);
     --hero-title-size: clamp(2.25rem, min(5.4vw, 4.6svh), 3.75rem);
     --hero-title-leading: 1.15;
-    --hero-bio-size: clamp(0.9375rem, 1.8vw, 1.0625rem);
+    --hero-bio-size: clamp(1rem, 1.8vw, 1.0625rem);
     --hero-gap-role: 0.75rem;
     --hero-gap-title: 1.15rem;
     --hero-gap-bio: 1.75rem;
@@ -361,13 +403,12 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
     --hero-safe-x: 8.5vw;
     --hero-top-safe: clamp(5rem, 8.5svh, 7rem);
     --hero-bottom-safe: clamp(2rem, 5svh, 5.25rem);
-    --hero-stage-height: 100svh;
     --hero-content-max-w: clamp(23rem, 42vw, 44vw);
     --hero-bio-max-w: clamp(26rem, 29vw, 35rem);
     --hero-role-size: clamp(0.75rem, min(0.85vw, 1.4svh), 1.0625rem);
-    --hero-title-size: clamp(2.25rem, min(3.35vw, 5.9svh), 8.125rem);
-    --hero-title-leading: 1.14;
-    --hero-bio-size: clamp(0.9375rem, min(0.95vw, 1.55svh), 1.1875rem);
+    --hero-title-size: clamp(2rem, min(3.35vw, 5.9svh), 6rem);
+    --hero-title-leading: 1.18;
+    --hero-bio-size: clamp(1rem, min(0.95vw, 1.6svh), 1.1875rem);
     --hero-gap-role: clamp(0.65rem, 1.15svh, 1.15rem);
     --hero-gap-title: clamp(0.9rem, 1.75svh, 1.75rem);
     --hero-gap-bio: clamp(1.35rem, 2.75svh, 2.75rem);
@@ -385,37 +426,30 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
 @media (max-height: 559px), (min-width: 768px) and (max-height: 650px) {
   :root {
     --hero-safe-x: clamp(1.5rem, 7vw, 8vw);
-    --hero-top-safe: clamp(4.25rem, 11svh, 5rem);
+    --hero-top-safe: 5rem;
     --hero-bottom-safe: clamp(1rem, 3.2svh, 1.85rem);
-    --hero-stage-height: auto;
-    --hero-content-max-w: clamp(20rem, 46vw, 36rem);
-    --hero-bio-max-w: clamp(20rem, 42vw, 32rem);
+    --hero-content-max-w: min(100%, clamp(18rem, 48vw, 36rem));
+    --hero-bio-max-w: 32rem;
     --hero-role-size: 0.75rem;
     --hero-title-size: clamp(1.375rem, min(3vw, 5.6svh), 2.45rem);
     --hero-title-leading: 1.14;
-    --hero-bio-size: clamp(0.8125rem, min(1.05vw, 2.15svh), 0.9375rem);
+    --hero-bio-size: clamp(0.875rem, 1.25vw, 1rem);
     --hero-gap-role: 0.4rem;
     --hero-gap-title: 0.55rem;
     --hero-gap-bio: 0.85rem;
   }
 }
 
-/* Narrow / compact portrait mobile (< 375px or height <= 660px): prevent BH overlap & mid-word breaks */
-@media (max-width: 767px) and (min-height: 560px) and (max-height: 660px) {
+/* Keep the black hole above the copy on compact portrait screens. */
+@media (max-width: 767px) and (min-height: 560px) and (max-height: 740px) {
   :root {
-    --hero-top-safe: max(45svh, 15.5rem);
+    --hero-top-safe: 44svh;
     --hero-bottom-safe: 1.15rem;
-    --hero-stage-height: auto;
+    --hero-title-size: clamp(1.5rem, min(8vw, 4.5svh), 2rem);
+    --hero-bio-size: 0.875rem;
     --hero-gap-role: 0.35rem;
     --hero-gap-title: 0.55rem;
     --hero-gap-bio: 0.9rem;
-  }
-}
-
-@media (max-width: 374px) and (min-height: 560px) {
-  :root {
-    --hero-title-size: clamp(24px, 7.6vw, 30px);
-    --hero-bio-size: 0.8125rem;
   }
 }
 
@@ -434,11 +468,32 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
 
 .hero-stage-frame {
   min-height: 100svh;
-  height: var(--hero-stage-height);
+  justify-content: safe flex-end;
   padding-left: max(var(--hero-safe-x), env(safe-area-inset-left));
   padding-right: max(var(--hero-safe-x), env(safe-area-inset-right));
-  padding-top: max(var(--hero-top-safe), env(safe-area-inset-top));
+  padding-top: calc(var(--hero-top-safe) + env(safe-area-inset-top));
   padding-bottom: max(var(--hero-bottom-safe), env(safe-area-inset-bottom));
+}
+
+/* Short screens need to scroll past the entire introduction before the transit. */
+@media (max-height: 650px) {
+  #hero {
+    min-height: 380svh;
+  }
+
+  .hero-stage-frame {
+    position: relative;
+  }
+}
+
+:root[data-webgl-state='fallback'] #hero {
+  min-height: 100svh;
+}
+
+@media (scripting: none) {
+  #hero {
+    min-height: 100svh;
+  }
 }
 
 :root:not([data-webgl-state='active']) #hero {
@@ -454,7 +509,8 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
     180deg,
     color-mix(in srgb, var(--site-bg) 42%, transparent) 0%,
     transparent 17%,
-    transparent 44%,
+    transparent 36%,
+    color-mix(in srgb, var(--site-bg) 62%, transparent) 53%,
     color-mix(in srgb, var(--site-bg) 82%, transparent) 100%
   );
 }
@@ -523,6 +579,7 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
 }
 
 .hero-lead-bio {
+  text-wrap: balance;
   font-size: var(--hero-bio-size);
   line-height: 1.68;
   max-width: var(--hero-bio-max-w);
@@ -544,7 +601,7 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
   gap: 0.625rem;
 }
 
-@media (max-width: 767px) and (max-height: 660px) {
+@media (max-width: 767px) and (max-height: 740px) {
   .hero-phase-hud {
     display: none;
   }
@@ -579,7 +636,7 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
   display: none;
 }
 
-@media (min-width: 1024px) and (min-aspect-ratio: 105/100) and (min-height: 651px) {
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) and (min-aspect-ratio: 105/100) and (min-height: 651px) {
   .hero-interaction-cue {
     display: block;
     margin-top: 0.35rem;

@@ -29,7 +29,7 @@ export default function ProjectShowcase({ projects }: Props) {
 
   return (
     <div className="mx-auto max-w-6xl px-5 sm:px-8">
-      <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="mb-7 flex flex-col justify-between gap-4 sm:mb-10 md:flex-row md:items-end">
         <div>
           <p className="font-mono-tabular mb-2 text-xs text-fg-muted">
             <DecodeLabel text="BUILT WITH INTENTION" />
@@ -39,14 +39,14 @@ export default function ProjectShowcase({ projects }: Props) {
             text="一些真实项目中的工程实践。"
             className="max-w-xl font-heading text-2xl font-semibold tracking-tight text-fg sm:text-4xl"
           />
-          <p className="mt-4 leading-7 text-fg-muted">
-            回到真实业务,记录问题、约束、技术决策，以及方案最终带来的变化。
+          <p className="mt-3 text-[0.9375rem] leading-7 text-pretty text-fg-secondary sm:text-base">
+            回到真实业务，记录问题、约束、技术决策，以及方案最终带来的变化。
           </p>
         </div>
 
         <a
           href="/projects"
-          className="group inline-flex items-center gap-1.5 self-start text-xs text-fg-secondary transition-colors hover:text-fg sm:self-end sm:text-sm"
+          className="group inline-flex shrink-0 items-center gap-1.5 self-start text-sm text-fg-secondary transition-colors hover:text-fg md:self-end"
         >
           <span className="font-mono-tabular">全部 {projects.length} 项实践索引</span>
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -55,7 +55,12 @@ export default function ProjectShowcase({ projects }: Props) {
 
       <div className="grid grid-cols-1 items-start gap-6 border-t border-highlight/12 pt-8 sm:pt-10 lg:grid-cols-12 lg:gap-10">
         {/* Left: Independent Project Selector Rail */}
-        <div role="tablist" aria-label="选择工程实践项目" className="space-y-3 lg:col-span-5">
+        <div
+          role="tablist"
+          aria-orientation="vertical"
+          aria-label="选择工程实践项目"
+          className="space-y-3 lg:col-span-5"
+        >
           {projects.map((item, idx) => {
             const isSelected = item.id === activeProject.id;
             const num = String(idx + 1).padStart(2, '0');
@@ -69,7 +74,8 @@ export default function ProjectShowcase({ projects }: Props) {
                 role="tab"
                 id={`project-tab-${item.id}`}
                 aria-selected={isSelected}
-                aria-controls={`project-panel-${item.id}`}
+                aria-controls="project-panel"
+                tabIndex={isSelected ? 0 : -1}
                 onClick={() => setActiveId(item.id)}
                 onKeyDown={(e) => {
                   if (projects.length <= 1) return;
@@ -96,7 +102,7 @@ export default function ProjectShowcase({ projects }: Props) {
                     : 'border-highlight/10 bg-highlight/2 hover:border-highlight/25 hover:hover:bg-highlight/4'
                 }`}
               >
-                <div className="font-mono-tabular relative z-10 mb-1.5 flex items-center justify-between gap-3 text-[11px]">
+                <div className="font-mono-tabular relative z-10 mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
                   <span
                     className={`inline-flex items-center gap-2 transition-colors ${
                       isSelected ? 'text-brand' : 'text-fg-muted'
@@ -127,8 +133,12 @@ export default function ProjectShowcase({ projects }: Props) {
 
                 {item.tags.length > 0 && (
                   <div className="relative z-10 mt-2 flex items-center justify-between gap-3">
-                    <span className="font-mono-tabular truncate text-[11px] text-fg-muted">
-                      {item.tags.join(' · ')}
+                    <span className="font-mono-tabular flex flex-wrap gap-x-3 gap-y-1 text-xs leading-relaxed text-fg-muted">
+                      {item.tags.map((tag) => (
+                        <span className="wrap-anywhere" key={tag}>
+                          {tag}
+                        </span>
+                      ))}
                     </span>
                     <ArrowRight
                       aria-hidden="true"
@@ -146,14 +156,16 @@ export default function ProjectShowcase({ projects }: Props) {
         </div>
 
         {/* Right: Active Project Summary Detail Stage */}
-        <div className="lg:col-span-7">
-          <GlassCard className="p-6! sm:p-8!">
+        <div
+          className="min-w-0 lg:col-span-7"
+          role="tabpanel"
+          id="project-panel"
+          aria-labelledby={`project-tab-${activeProject.id}`}
+        >
+          <GlassCard className="p-5! sm:p-8!">
             <AnimatePresence initial={false} mode="wait">
               <motion.div
                 key={activeProject.id}
-                role="tabpanel"
-                id={`project-panel-${activeProject.id}`}
-                aria-labelledby={`project-tab-${activeProject.id}`}
                 initial={prefersReduced ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
@@ -161,8 +173,11 @@ export default function ProjectShowcase({ projects }: Props) {
               >
                 {/* Metadata Header */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-highlight/10 pb-4">
-                  <div className="font-mono-tabular text-xs text-fg-secondary">
-                    {indexLabel} / {totalLabel} · {activeProject.year} · {activeProject.role}
+                  <div className="font-mono-tabular flex flex-wrap gap-x-3 gap-y-1 text-xs leading-relaxed text-fg-secondary">
+                    <span>
+                      {indexLabel} / {totalLabel} · {activeProject.year}
+                    </span>
+                    <span>{activeProject.role}</span>
                   </div>
 
                   {(activeProject.website || activeProject.repository) && (
@@ -195,10 +210,10 @@ export default function ProjectShowcase({ projects }: Props) {
 
                 {/* Title & Overview Description */}
                 <div className="mt-5">
-                  <h3 className="mb-3 font-heading text-2xl leading-snug font-semibold tracking-tight text-fg sm:text-[28px]">
+                  <h3 className="mb-3 font-heading text-xl leading-snug font-semibold tracking-tight text-fg sm:text-[1.75rem]">
                     {activeProject.title}
                   </h3>
-                  <p className="text-[15px] leading-relaxed text-fg-secondary sm:text-base">
+                  <p className="text-[0.9375rem] leading-[1.7] text-fg-secondary sm:text-base">
                     {activeProject.description}
                   </p>
                 </div>
@@ -238,7 +253,7 @@ export default function ProjectShowcase({ projects }: Props) {
                           }}
                           className="flex items-start gap-3 rounded-control border border-highlight/6 bg-highlight/2.5 px-3.5 py-2.5 transition-colors hover:border-brand/30 hover:bg-highlight/[0.045]"
                         >
-                          <span className="font-mono-tabular shrink-0 pt-0.5 text-[11px] text-brand">
+                          <span className="font-mono-tabular shrink-0 pt-0.5 text-xs text-brand">
                             0{idx + 1}
                           </span>
                           <span className="text-sm leading-relaxed text-fg-secondary">
@@ -254,7 +269,7 @@ export default function ProjectShowcase({ projects }: Props) {
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-highlight/10 pt-5">
                   <a
                     href={activeProject.href}
-                    className="group inline-flex items-center gap-1.5 text-xs font-medium text-fg transition-colors hover:text-brand sm:text-sm"
+                    className="group inline-flex items-center gap-1.5 text-sm font-medium text-fg transition-colors hover:text-brand"
                   >
                     <span>
                       {activeProject.href.startsWith('/notes/')

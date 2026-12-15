@@ -29,7 +29,9 @@ interface Props {
   works: WorkSummary[];
 }
 
-const STAGE_MEDIA = '(min-width: 48rem) and (prefers-reduced-motion: no-preference)';
+// The pinned stage needs room for the header, the full panel and its links.
+const STAGE_MEDIA =
+  '(min-width: 64rem) and (min-height: 48rem) and (prefers-reduced-motion: no-preference)';
 
 function subscribeStage(onChange: () => void) {
   const media = window.matchMedia(STAGE_MEDIA);
@@ -46,6 +48,7 @@ export default function WorkCard({ works }: Props) {
   const stableViewportRef = useRef({ width: 1440, height: 900 });
   const [activeIndex, setActiveIndex] = useState(0);
   const wakeTickerRef = useRef<() => void>(() => {});
+  const syncScrollRef = useRef<() => void>(() => {});
 
   const slotRefs = useRef<SlotRefs[]>(
     works.map(() => ({
@@ -58,7 +61,7 @@ export default function WorkCard({ works }: Props) {
     })),
   );
 
-  const scrollToWork = (targetIndex: number) => {
+  const scrollToWork = (targetIndex: number, behavior: ScrollBehavior = 'smooth') => {
     const stageEl = stageRef.current;
     if (!stageEl) return;
 
@@ -82,7 +85,8 @@ export default function WorkCard({ works }: Props) {
             targetIndex * ((1 - WINDOW_SPAN) / Math.max(works.length - 1, 1)) + 0.52 * WINDOW_SPAN,
           );
     const targetScrollY = rectTop0 - startY + uTarget * (startY - endY);
-    window.scrollTo({ top: Math.max(0, targetScrollY), behavior: 'smooth' });
+    window.scrollTo({ top: Math.max(0, targetScrollY), behavior });
+    if (behavior === 'instant') syncScrollRef.current();
   };
 
   useEffect(() => {
@@ -236,6 +240,13 @@ export default function WorkCard({ works }: Props) {
       wakeTicker();
     };
 
+    const syncScroll = () => {
+      targetProgress = computeRawStageProgress();
+      smoothProgress = targetProgress;
+      renderSlots(smoothProgress);
+    };
+    syncScrollRef.current = syncScroll;
+
     const onResize = () => {
       const next = resolveNextViewportDimensions(
         stableViewportRef.current,
@@ -244,9 +255,7 @@ export default function WorkCard({ works }: Props) {
       );
       if (!next.changed) return;
       stableViewportRef.current = { width: next.width, height: next.height };
-      targetProgress = computeRawStageProgress();
-      smoothProgress = targetProgress;
-      renderSlots(smoothProgress);
+      syncScroll();
     };
 
     renderSlots(smoothProgress);
@@ -265,6 +274,7 @@ export default function WorkCard({ works }: Props) {
     /* Unified Continuous Exhibition Runway */
     <div
       ref={stageRef}
+      data-pinned={animated || undefined}
       className={
         animated ? (works.length <= 1 ? 'relative h-[185svh]' : 'relative h-[380svh]') : 'relative'
       }
@@ -277,7 +287,7 @@ export default function WorkCard({ works }: Props) {
         }
       >
         {/* Header pinned cleanly inside the top of the sticky stage on desktop */}
-        <div className="mx-auto mb-6 flex w-full max-w-6xl shrink-0 flex-col justify-between gap-4 px-5 sm:px-8 md:mb-0 md:flex-row md:items-end">
+        <div className="mx-auto flex w-full max-w-6xl shrink-0 flex-col justify-between gap-4 px-5 sm:px-8 lg:flex-row lg:items-end">
           <div>
             <p className="font-mono-tabular mb-2 text-xs text-fg-muted">
               <DecodeLabel text="THE PLAYGROUND" />
@@ -287,14 +297,13 @@ export default function WorkCard({ works }: Props) {
               text="灵感不止于想象。"
               className="font-heading text-2xl font-semibold tracking-tight text-fg sm:text-4xl"
             />
-            <p className="mt-4 leading-7 text-fg-muted">
+            <p className="mt-3 text-[0.9375rem] leading-7 text-pretty text-fg-secondary sm:text-base">
               一些关于设计、交互与 Web 的探索。点进去，亲自逛逛。
             </p>
           </div>
 
-          {/* Direct Orbital Work Selector + WIP Status */}
-          <div className="flex flex-wrap items-center gap-3">
-            <nav aria-label="作品快速定位" className="hidden items-center gap-1.5 md:flex">
+          {animated && (
+            <nav aria-label="作品快速定位" className="flex flex-wrap items-center gap-1.5">
               {works.map((work, index) => {
                 const isActive = index === activeIndex;
                 return (
@@ -315,7 +324,7 @@ export default function WorkCard({ works }: Props) {
                 );
               })}
             </nav>
-          </div>
+          )}
         </div>
 
         {/* 3D Continuous Overlapping Work Cards */}
@@ -331,14 +340,14 @@ export default function WorkCard({ works }: Props) {
                 onFocus={() => {
                   const slot = slotRefs.current[index];
                   if (animated && !slot.latestTf?.isInteractive) {
-                    scrollToWork(index);
+                    scrollToWork(index, 'instant');
                   }
                 }}
                 aria-label={work.title}
                 className={animated ? 'absolute inset-0 flex items-center' : 'relative py-8'}
               >
                 <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
-                  <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12 md:gap-10">
+                  <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-12 lg:gap-8 xl:gap-10">
                     <WorkCardVisual
                       work={work}
                       isVisualLeft={isVisualLeft}
@@ -357,11 +366,11 @@ export default function WorkCard({ works }: Props) {
                         slotRefs.current[index].panel = el;
                       }}
                       data-work-part="panel"
-                      className={`will-change-transform md:col-span-5 ${
-                        isVisualLeft ? 'md:order-2' : 'md:order-1'
+                      className={`min-w-0 will-change-transform lg:col-span-6 xl:col-span-5 ${
+                        isVisualLeft ? 'lg:order-2' : 'lg:order-1'
                       }`}
                     >
-                      <GlassCard className="p-6! sm:p-7!">
+                      <GlassCard className="p-5! sm:p-7!">
                         <div className="font-mono-tabular mb-2.5 flex items-center gap-2 text-xs text-fg-muted">
                           <span>{toIndexLabel(index + 1)}</span>
                           <span aria-hidden="true">·</span>
@@ -371,25 +380,21 @@ export default function WorkCard({ works }: Props) {
                         <h3 className="mb-2 font-heading text-xl leading-snug font-semibold tracking-tight text-fg sm:text-2xl">
                           {work.title}
                         </h3>
-                        <p className="mb-3.5 text-sm text-brand">{work.subtitle}</p>
-                        <p className="mb-5 text-sm leading-relaxed text-fg-secondary">
+                        <p className="mb-3 text-sm leading-relaxed text-pretty text-brand">
+                          {work.subtitle}
+                        </p>
+                        <p className="mb-4 text-[0.9375rem] leading-[1.7] text-pretty text-fg-secondary sm:text-base">
                           {work.description}
                         </p>
 
-                        <div className="mb-4 grid grid-cols-2 gap-4 border-y border-highlight/10 py-3.5">
-                          <div>
-                            <div className="mb-0.5 text-[11px] text-fg-subtle">在线体验</div>
-                            <div className="font-mono-tabular text-sm font-medium text-fg">
+                        {work.website && (
+                          <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-y border-highlight/10 py-3">
+                            <span className="text-xs text-fg-muted">在线体验</span>
+                            <span className="font-mono-tabular text-sm font-medium wrap-anywhere text-fg">
                               {work.website}
-                            </div>
+                            </span>
                           </div>
-                          {/* <div>
-                            <div className="mb-0.5 text-[11px] text-fg-subtle">内容结构</div>
-                            <div className="font-mono-tabular text-sm font-medium text-fg">
-                              {work.href}
-                            </div>
-                          </div> */}
-                        </div>
+                        )}
 
                         <div className="mb-5 text-xs text-fg-subtle">{work.tags.join(' · ')}</div>
 
@@ -400,7 +405,7 @@ export default function WorkCard({ works }: Props) {
                                 href={work.website}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="work-website-link rounded-full px-5 py-2.5 text-xs font-medium whitespace-nowrap"
+                                className="work-website-link min-h-11 rounded-full px-4 py-2.5 text-sm font-medium whitespace-nowrap"
                               >
                                 <span>访问线上作品</span>
                                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -409,7 +414,7 @@ export default function WorkCard({ works }: Props) {
                           )}
                           <a
                             href={work.href}
-                            className="rounded-full border border-highlight/12 px-4 py-2.5 text-xs font-medium whitespace-nowrap text-fg-secondary transition-colors hover:border-highlight/28 hover:text-fg"
+                            className="inline-flex min-h-11 items-center rounded-full border border-highlight/12 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-fg-secondary transition-colors hover:border-highlight/28 hover:text-fg"
                           >
                             作品详情
                           </a>
@@ -426,7 +431,7 @@ export default function WorkCard({ works }: Props) {
         {/* Quiet ongoing creative status beneath the showcase */}
         <div className="mx-auto flex w-full max-w-6xl shrink-0 flex-col justify-between gap-2 px-5 pt-4 text-xs text-fg-subtle sm:flex-row sm:items-center sm:px-8 md:pt-0">
           <span>下一个想法，正在路上。</span>
-          <span className="font-mono-tabular text-[11px] tracking-wider text-fg-subtle">
+          <span className="font-mono-tabular text-xs tracking-wider text-fg-subtle">
             ALWAYS A WORK IN PROGRESS.
           </span>
         </div>
@@ -461,8 +466,8 @@ function WorkCardVisual({
         onTiltTargetChange(-ny * 3.2, nx * 4.2);
       }}
       onPointerLeave={() => onTiltTargetChange(0, 0)}
-      className={`will-change-transform md:col-span-7 ${
-        isVisualLeft ? 'md:order-1' : 'md:order-2'
+      className={`will-change-transform lg:col-span-6 xl:col-span-7 ${
+        isVisualLeft ? 'lg:order-1' : 'lg:order-2'
       }`}
     >
       <div className="relative overflow-hidden rounded-surface border border-highlight/15 bg-bg-elevated shadow-[0_28px_72px_-22px_color-mix(in_srgb,var(--site-shadow)_92%,transparent)]">

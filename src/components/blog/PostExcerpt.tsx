@@ -48,8 +48,8 @@ export default function PostExcerpt({ posts }: Props) {
   );
 
   return (
-    <div className="mx-auto max-w-5xl px-5 sm:px-8">
-      <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-center">
+    <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="mb-7 flex flex-col justify-between gap-6 sm:mb-10 lg:flex-row lg:items-center">
         <div>
           <p className="font-mono-tabular mb-2 text-xs text-fg-muted">
             <DecodeLabel text="POSTS & THOUGHTS" />
@@ -59,7 +59,7 @@ export default function PostExcerpt({ posts }: Props) {
             text="思考的痕迹。"
             className="font-heading text-2xl font-semibold tracking-tight text-fg sm:text-4xl"
           />
-          <p className="mt-4 leading-7 text-fg-muted">
+          <p className="mt-3 text-[0.9375rem] leading-7 text-pretty text-fg-secondary sm:text-base">
             这里主要记录踩过的坑、工程化、性能优化，以及我正在学习的 AI Agent。
           </p>
         </div>
@@ -96,7 +96,7 @@ export default function PostExcerpt({ posts }: Props) {
                       <h3 className="font-heading text-lg leading-snug font-semibold text-fg group-hover:text-brand group-focus-visible:text-brand motion-safe:transition-colors sm:text-xl">
                         {post.title}
                       </h3>
-                      <p className="mt-2 max-w-[74ch] text-sm leading-relaxed text-pretty text-fg-muted sm:text-[15px]">
+                      <p className="mt-2 max-w-[44em] text-[0.9375rem] leading-[1.7] text-pretty text-fg-muted sm:text-base">
                         {post.description}
                       </p>
                       {post.tags.length > 0 && (
@@ -115,7 +115,7 @@ export default function PostExcerpt({ posts }: Props) {
                       >
                         {formatDate(post.publishedAt)}
                       </time>
-                      <span className="inline-flex items-center gap-2 text-xs font-medium whitespace-nowrap text-brand">
+                      <span className="inline-flex items-center gap-2 text-sm font-medium whitespace-nowrap text-brand">
                         阅读全文
                         <span className="grid size-7 place-items-center rounded-full border border-brand/24 bg-brand-soft group-hover:border-brand/50 group-focus-visible:border-brand/50 motion-safe:transition-colors">
                           <ArrowRight className="size-3.5" aria-hidden="true" />
