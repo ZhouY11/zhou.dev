@@ -13,10 +13,10 @@ import ReturnToOriginButton from './ReturnToOriginButton';
   <div class="mx-auto max-w-5xl px-5 sm:px-8">
     <div class="mx-auto mb-14 max-w-3xl text-center">
       <p class="font-mono-tabular mb-5 text-xs text-fg-muted">
-        <DecodeLabel client:load text="Keep building" />
+        <DecodeLabel client:visible={{ rootMargin: '300px' }} text="Keep building" />
       </p>
       <BlurHeading
-        client:load
+        client:visible={{ rootMargin: '300px' }}
         id="horizon-heading"
         text="持续构建，也持续记录。"
         className="mb-5 font-heading text-2xl leading-snug font-semibold tracking-tight text-fg drop-shadow-[0_2px_18px_color-mix(in_srgb,_var(--site-bg)_85%,_transparent)] sm:text-4xl md:text-[2.75rem]"
@@ -29,7 +29,7 @@ import ReturnToOriginButton from './ReturnToOriginButton';
     </div>
 
     <div class="flex justify-center">
-      <ReturnToOriginButton client:idle />
+      <ReturnToOriginButton client:visible={{ rootMargin: '300px' }} />
     </div>
   </div>
 </section>

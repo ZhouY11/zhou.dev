@@ -16,5 +16,5 @@ const { posts } = Astro.props;
   class="relative z-10 pt-20 pb-8 sm:pb-20 lg:py-24"
   data-interactive-ui="true"
 >
-  <PostExcerpt client:load posts={posts} />
+  <PostExcerpt client:visible={{ rootMargin: '300px' }} posts={posts} />
 </section>
