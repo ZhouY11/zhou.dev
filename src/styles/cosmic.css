@@ -3,21 +3,6 @@
  * All material colors derive from the fixed site semantic theme.
  */
 @layer components {
-  .liquid-glass-popover {
-    background:
-      radial-gradient(
-        320px circle at var(--glass-mx, 50%) var(--glass-my, 0%),
-        color-mix(in srgb, var(--site-brand) 12%, transparent),
-        color-mix(in srgb, var(--site-accent) 3%, transparent) 45%,
-        transparent 72%
-      ),
-      linear-gradient(
-        160deg,
-        color-mix(in srgb, var(--site-bg-muted) 97%, transparent) 0%,
-        color-mix(in srgb, var(--site-bg-elevated) 98.5%, transparent) 100%
-      );
-  }
-
   .liquid-glass-button {
     position: relative;
     display: inline-flex;
@@ -26,7 +11,7 @@
     gap: 0.5rem;
     background:
       radial-gradient(
-        140px circle at var(--glass-mx, 50%) var(--glass-my, 50%),
+        140px circle at center,
         color-mix(in srgb, var(--site-fg) 20%, transparent),
         transparent 70%
       ),
@@ -154,7 +139,6 @@
     );
 }
 
-/* ReactBits-inspired subtle cosmic sheen & border light animations */
 @keyframes cosmic-shiny-sweep {
   0% {
     background-position: 180% 50%;
@@ -179,24 +163,6 @@
   background-clip: text;
   color: transparent;
   animation: cosmic-shiny-sweep 5.6s linear infinite;
-}
-
-@keyframes topology-signal-drop {
-  0% {
-    transform: translateY(-6px);
-    opacity: 0;
-  }
-  35% {
-    opacity: 0.95;
-  }
-  100% {
-    transform: translateY(18px);
-    opacity: 0;
-  }
-}
-
-.topology-pulse-dot {
-  animation: topology-signal-drop 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
 .glass-card {
@@ -289,33 +255,34 @@
   outline-offset: -3px;
 }
 
-/* Sci-Fi Orbital Launch CTA subtle scan & bracket pulse */
-@keyframes scifi-scan-sweep {
-  0% {
-    transform: translateX(-120%) skewX(-18deg);
-  }
-  100% {
-    transform: translateX(260%) skewX(-18deg);
-  }
-}
-
-.scifi-orbit-cta::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  width: 45%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--site-fg) 16%, transparent) 50%,
-    transparent 100%
+.orbit-enter {
+  gap: 0.75rem;
+  padding: 0.75rem 1.375rem 0.75rem 1.125rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  background-image: radial-gradient(
+    ellipse 80% 150% at 15% 100%,
+    color-mix(in srgb, var(--site-brand) 19%, transparent),
+    transparent
   );
-  transform: translateX(-120%) skewX(-18deg);
-  pointer-events: none;
+  box-shadow: 0 0 24px var(--site-brand-soft);
 }
 
-.scifi-orbit-cta:hover::after {
-  animation: scifi-scan-sweep 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+.orbit-enter > svg:first-of-type {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--site-brand) 65%, transparent));
+}
+
+.return-to-origin {
+  gap: 0.625rem;
+  letter-spacing: 0.025em;
+  box-shadow: inset 0 0 0 1px var(--site-border);
+}
+
+.orbit-enter:focus-visible,
+.return-to-origin:focus-visible {
+  outline: 2px solid var(--site-ring);
+  outline-offset: 4px;
 }
 
 /* Keep native cursor styles in the top layer while the page cursor unmounts. */
@@ -331,7 +298,7 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
 
 @media (prefers-reduced-motion: reduce) {
   .post-category-tabs > canvas,
-  .return-to-origin > canvas {
+  .orbit-enter > canvas {
     display: none;
   }
   .post-category-tab-highlight {
@@ -341,12 +308,8 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
   .liquid-glass-button {
     transition: none;
   }
-  .cosmic-shiny-text,
-  .topology-pulse-dot,
-  .scifi-orbit-cta:hover::after {
-    animation: none;
-  }
   .cosmic-shiny-text {
+    animation: none;
     color: var(--site-fg);
     background-image: none;
   }

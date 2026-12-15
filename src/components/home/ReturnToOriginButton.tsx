@@ -1,41 +1,61 @@
 import { ArrowUp } from 'lucide-react';
 
-import StarBorder from '@/components/reactbits/StarBorder';
+import SpecularButton from '@/components/reactbits/SpecularButton';
 import SiteMagnet from '@/components/shared/SiteMagnet';
-
+import { useTextMotion } from '@/components/shared/useTextMotion';
 export default function ReturnToOriginButton() {
-  return (
-    <SiteMagnet>
-      <StarBorder
-        as="a"
+  const animated = useTextMotion();
+  const handleReturn = () => {
+    window.dispatchEvent(new CustomEvent('blackhole:return-to-origin'));
+    document.getElementById('main-content')?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: animated ? 'smooth' : 'instant' });
+  };
+
+  const content = (
+    <>
+      <span className="grid size-7 place-items-center rounded-full bg-brand/10 text-brand">
+        <ArrowUp size={16} strokeWidth={1.7} aria-hidden="true" />
+      </span>
+      回到视界起点
+    </>
+  );
+
+  if (!animated) {
+    return (
+      <a
         href="#main-content"
-        className="return-to-origin site-nav-glass"
-        color="#6038de"
-        trailColor="#6038de"
-        duration={6}
-        direction="clockwise"
-        stars={1}
-        trailLength={0.3}
-        thickness={1}
-        radius={999}
-        glow={0.7}
-        hover="lap"
-        sparkle
-        clickPulse
+        className="return-to-origin inline-flex items-center rounded-full bg-brand/10 px-5 py-2.5 text-sm font-medium text-fg"
         onClick={(event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
-          window.dispatchEvent(new CustomEvent('blackhole:return-to-origin'));
-          document.getElementById('main-content')?.focus({ preventScroll: true });
-          const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          window.scrollTo({ top: 0, behavior: reduce ? 'instant' : 'smooth' });
+          handleReturn();
         }}
       >
-        <span className="grid size-7 place-items-center rounded-full bg-brand/10 text-brand">
-          <ArrowUp size={16} strokeWidth={1.7} aria-hidden="true" />
-        </span>
-        <span className="text-sm font-medium tracking-wide">回到视界起点</span>
-      </StarBorder>
+        {content}
+      </a>
+    );
+  }
+
+  const theme = getComputedStyle(document.documentElement);
+  return (
+    <SiteMagnet>
+      <SpecularButton
+        className="return-to-origin"
+        size="sm"
+        radius={999}
+        tint="var(--site-brand)"
+        tintOpacity={0.1}
+        blur={12}
+        textColor="var(--site-fg)"
+        lineColor={theme.getPropertyValue('--site-fg').trim()}
+        baseColor={theme.getPropertyValue('--site-fg-subtle').trim()}
+        idleIntensity={0.5}
+        thickness={1.5}
+        proximity={150}
+        onClick={handleReturn}
+      >
+        {content}
+      </SpecularButton>
     </SiteMagnet>
   );
 }
