@@ -1,80 +1,54 @@
 import { ArrowDown } from 'lucide-react';
 
+import StarBorder from '@/components/reactbits/StarBorder';
 import SiteMagnet from '@/components/shared/SiteMagnet';
 
 export default function OrbitEnterButton() {
+  const theme = typeof document === 'undefined' ? null : getComputedStyle(document.documentElement);
+
   const handleEnterOrbit = () => {
     const target = document.querySelector('[data-horizon-anchor], #works, #projects');
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target?.scrollIntoView({ behavior: reduce ? 'instant' : 'smooth', block: 'start' });
   };
 
   return (
     <SiteMagnet>
-      <button
-        type="button"
+      <StarBorder
+        className="orbit-enter group"
+        color={theme?.getPropertyValue('--site-brand').trim()}
+        backgroundColor="var(--site-bg-elevated)"
+        textColor="var(--site-fg)"
+        borderColor="color-mix(in srgb, var(--site-brand) 10%, transparent)"
+        radius={999}
+        duration={6}
+        trailLength={0.32}
+        thickness={3}
+        glow={0.75}
+        sparkle
+        hover="lap"
         onClick={handleEnterOrbit}
-        className="scifi-orbit-cta group relative inline-flex cursor-pointer items-center gap-3.5 overflow-hidden rounded-full border border-brand/35 bg-bg-elevated/88 px-6 py-3 shadow-[0_0_28px_-10px_color-mix(in_srgb,_var(--site-brand)_45%,_transparent),inset_0_1px_0_color-mix(in_srgb,_var(--site-highlight)_22%,_transparent)] transition-all duration-300 hover:border-fg/70 hover:bg-bg-muted/92"
       >
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 right-8 left-8 h-px bg-linear-to-r from-transparent via-brand/65 to-transparent"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute right-8 bottom-0 left-8 h-px bg-linear-to-r from-transparent via-accent/45 to-transparent"
-        />
-
-        <span
-          aria-hidden="true"
-          className="h-6 w-0.5 rounded-full bg-linear-to-b from-fg via-brand to-transparent opacity-80 transition-opacity group-hover:opacity-100"
-        />
-
         <svg
-          width="19"
-          height="19"
-          viewBox="0 0 20 20"
+          aria-hidden="true"
+          viewBox="0 0 32 32"
           fill="none"
-          aria-hidden="true"
-          className="shrink-0 text-brand transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-45 group-hover:text-fg"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          className="size-7 -rotate-20 text-brand motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:rotate-0"
         >
-          <circle
-            cx="10"
-            cy="10"
-            r="7.5"
-            stroke="currentColor"
-            strokeOpacity="0.45"
-            strokeWidth="1"
-            strokeDasharray="2.5 2.5"
-          />
-          <circle cx="10" cy="10" r="2.2" fill="currentColor" />
-          <path
-            d="M10 1.2V4M10 16V18.8M1.2 10H4M16 10H18.8"
-            stroke="currentColor"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-          />
+          <ellipse cx="16" cy="16" rx="15" ry="4" opacity="0.6" />
+          <circle cx="16" cy="16" r="8.5" fill="var(--site-bg)" />
+          <path d="M1 16a15 4 0 0 0 30 0" stroke="var(--site-highlight)" />
         </svg>
-
-        <span className="flex flex-col items-start pr-1 text-left leading-tight">
-          <span className="inline-flex items-center gap-2 text-xs font-medium tracking-wide text-fg sm:text-sm">
-            <span>进入轨道</span>
-            <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full bg-brand shadow-[0_0_8px_color-mix(in_srgb,_var(--site-brand)_90%,_transparent)] group-hover:bg-fg"
-            />
-          </span>
-          <span className="font-mono-tabular mt-0.5 text-[9px] tracking-[0.18em] text-brand/80 uppercase">
-            ORBIT · ENTER
-          </span>
-        </span>
-
+        进入轨道
         <ArrowDown
-          className="h-3.5 w-3.5 text-brand transition-all group-hover:translate-y-0.5 group-hover:text-fg"
           aria-hidden="true"
+          size={17}
+          strokeWidth={1.75}
+          className="ml-1 text-brand motion-safe:transition-transform motion-safe:group-hover:translate-y-0.5"
         />
-      </button>
+      </StarBorder>
     </SiteMagnet>
   );
 }

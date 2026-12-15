@@ -681,18 +681,6 @@ export default function ElectricLogo({
                 />
               </radialGradient>
               <linearGradient
-                id={`planet-ring-${filterId}`}
-                x1="2"
-                y1="19"
-                x2="26"
-                y2="9"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop offset="0%" stopColor="var(--site-highlight)" stopOpacity="0.95" />
-                <stop offset="50%" stopColor="var(--site-brand)" stopOpacity="0.65" />
-                <stop offset="100%" stopColor="var(--site-accent)" stopOpacity="0.22" />
-              </linearGradient>
-              <linearGradient
                 id={`planet-wisp-${filterId}`}
                 x1="0"
                 y1="14"
@@ -713,34 +701,8 @@ export default function ElectricLogo({
               strokeLinecap="round"
             />
 
-            {/* Back half of tilted planetary ring */}
-            {/* <path
-              d="M 4.4 17.8 A 10.6 3.1 -22 0 1 24.4 10.2"
-              stroke={`url(#planet-ring-${filterId})`}
-              strokeOpacity="0.46"
-              strokeWidth="1.1"
-              strokeLinecap="round"
-            /> */}
-
             {/* Planet sphere with black-hole-facing lit limb */}
             <circle cx="14.4" cy="14" r="6.7" fill={`url(#planet-body-${filterId})`} />
-
-            {/* Crisp lit inner-facing crescent highlight facing `o` */}
-            {/* <path
-              d="M 11.4 8.0 A 6.7 6.7 0 0 0 10.6 19.6"
-              stroke="var(--site-highlight)"
-              strokeOpacity="0.85"
-              strokeWidth="0.95"
-              strokeLinecap="round"
-            /> */}
-
-            {/* Front tilted ring fragment sweeping across the planet */}
-            {/* <path
-              d="M 24.4 10.2 A 10.6 3.1 -22 0 1 4.4 17.8"
-              stroke={`url(#planet-ring-${filterId})`}
-              strokeWidth="1.35"
-              strokeLinecap="round"
-            /> */}
           </svg>
         </span>
       </span>
