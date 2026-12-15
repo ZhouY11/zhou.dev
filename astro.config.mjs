@@ -21,6 +21,9 @@ export default defineConfig({
   ...(isVercel ? { adapter: vercel() } : {}),
 
   vite: {
+    build: {
+      cssTarget: ['safari16.4', 'ios16.4'],
+    },
     plugins: [
       tailwindcss(),
       visualizer({
