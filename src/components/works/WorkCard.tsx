@@ -352,7 +352,6 @@ export default function WorkCard({ works }: Props) {
                       }}
                     />
 
-                    {/* Liquid Glass Information Panel */}
                     <div
                       ref={(el) => {
                         slotRefs.current[index].panel = el;
@@ -401,7 +400,7 @@ export default function WorkCard({ works }: Props) {
                                 href={work.website}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="liquid-glass-button rounded-full px-5 py-2.5 text-xs font-medium whitespace-nowrap"
+                                className="work-website-link rounded-full px-5 py-2.5 text-xs font-medium whitespace-nowrap"
                               >
                                 <span>访问线上作品</span>
                                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

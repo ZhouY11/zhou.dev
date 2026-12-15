@@ -7,7 +7,7 @@
 - Introduce React only when a feature genuinely requires client-side state, lifecycle, coordinated interaction, or a complex interactive primitive.
 - Before introducing a new React island, explain **Why React?**
 - Keep static Astro UI in Astro even when a React library offers a similar component.
-- Use React Bits for expressive motion and Liquid Glass UI for glass controls as the core interaction libraries. Follow the [component architecture](docs/project/architecture.md#architecture-change--homepage-interaction-libraries-2026-12-11).
+- Use React Bits for expressive motion and CSS for frosted surfaces. Follow the [component architecture](docs/project/architecture.md#architecture-change--homepage-interactions-2026-12-15).
 - Use shadcn/ui (React Aria) for lightweight controls on reading-first pages. Reuse accessible behavior primitives where needed for keyboard navigation, focus management, and semantics.
 - CSS owns normal responsive layout.
 - Use site semantic tokens as the theme source of truth. All component library styling adapts to those tokens.

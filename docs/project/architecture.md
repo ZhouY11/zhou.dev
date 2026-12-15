@@ -26,15 +26,13 @@ Do not rewrite static Astro components into React for consistency or practice.
 
 ## Component Architecture
 
-### Architecture change — homepage interaction libraries (2026-12-11)
+### Architecture change — homepage interactions (2026-12-15)
 
-The homepage expresses Zhou.dev's personal brand through the black-hole scene, which remains the primary visual language and the center of its effects. Liquid glass controls carry that visual language into interactive surfaces, and motion supports the scene's narrative and the user's actions.
+The black-hole scene anchors Zhou.dev's visual identity. Its dark background often has too little detail for refraction to make controls stand out. Use frosted surfaces for legibility and motion to show how a control responds.
 
 - **React Bits** is a core interaction library for expressive motion and effects on brand-led surfaces. Use its React components inside justified islands. Keep static content and simple presentational effects in Astro and CSS. [React Bits](https://reactbits.dev/)
-- **Liquid Glass UI** is a core interaction library for glass controls on the homepage and other brand-led surfaces. Use it for controls where refraction and glass feedback serve the interaction. [Liquid Glass UI](https://liquidglass.onemorethink.dev/)
+- **CSS** supplies frosted surfaces with translucent fills, borders and backdrop blur. Derive colors from site tokens and keep text legible when blur is unavailable.
 - **shadcn/ui (React Aria)** serves lightweight interactions on reading-first pages, such as blog articles and project case studies. Luma remains the visual baseline for those controls. Unstyled accessibility primitives may be used on brand-led surfaces when a control needs them.
-
-Bring in individual source components as needed and adapt their styling to the shared site tokens. The shadcn CLI can copy registry source from either library. [React Bits installation](https://reactbits.dev/get-started/installation) · [Liquid Glass UI installation](https://liquidglass.onemorethink.dev/docs/installation)
 
 #### React Bits source and site wrappers
 
@@ -48,11 +46,13 @@ Keep feature-specific wrappers in the directory that owns them. For example, `Si
 
 `DecodeLabel` uses the official `DecryptedText` for the English labels above those headings. Labels resolve from left to right on first view. On hover, only glyphs near the pointer scramble and settle as it moves away. The initial HTML and reduced-motion presentation show the original text. [React Bits Decrypted Text](https://reactbits.dev/text-animations/decrypted-text)
 
-The migration adds source maintenance and per-component dependency review. Liquid Glass UI uses WebGL2 and ships CSS fallback behavior. Measure its hydration, main-thread and GPU costs alongside the Three.js scene on desktop and mobile. Verify readable controls and focus indicators with the CSS fallback, reduced motion, and failed enhancement. Keep core content and destination links available in Astro-rendered HTML. [Liquid Glass UI rendering and fallback](https://liquidglass.onemorethink.dev/)
+`PostExcerpt` derives categories from featured posts and filters the article list by the selected category. Its `PostCategoryFilter` wrapper adapts [React Bits GooeyNav](https://reactbits.dev/components/gooey-nav) to a single-choice filter. The wrapper owns radio semantics, keyboard focus and reduced motion. Keep all articles available in the initial HTML.
+
+Review each component's dependencies and test the wrapper's keyboard behavior when upgrading. Check that selection and focus remain visible without WebGL and with reduced motion. Measure hydration and GPU costs alongside the Three.js scene on desktop and mobile.
 
 ### R04 — Homepage project selector
 
-The current `ProjectShowcase` implements selection and keyboard navigation itself. R04 is the first candidate for applying the new component architecture. Choose the behavior primitive and glass treatment before implementing the migration.
+The current `ProjectShowcase` implements selection and keyboard navigation itself. Evaluate the tab and panel behavior independently of the article category filter.
 
 ```text
 Astro Content Collection (projects)
@@ -62,9 +62,7 @@ Astro Content Collection (projects)
   → corresponding project detail is shown and links to /projects/:id
 ```
 
-Keep project queries and summary generation at build time. The React boundary owns selection and detail transitions. The semantic control owns keyboard behavior, focus, and selection announcements. Liquid Glass UI supplies the glass treatment and React Bits may enhance transitions within the island.
-
-`GlassTabs` implements a segmented control with radio-group semantics through the beta UI SDK. If the project selector retains tab-and-panel semantics, evaluate `GlassLens` on top of an accessible tabs primitive. Consider `GlassTabs` if the design explicitly adopts a segmented selector with a separate detail view. Verify the selected component's actual behavior before replacing the current control. [Liquid Glass UI Tabs](https://liquidglass.onemorethink.dev/docs/tabs)
+Keep project queries and summary generation at build time. The React boundary owns selection and detail transitions. The semantic control owns keyboard behavior, focus and selection announcements. Apply the frosted surface in CSS.
 
 Validate with at least two projects. Check that focus enters and leaves as expected with Tab and Shift+Tab, that arrows follow the control's orientation, and that Home and End work for the tab pattern. Verify accessible names, selection announcements, and tab/panel associations where applicable. Check that transitions preserve focus and that touch, reduced motion, and the CSS fallback keep selection and project links usable.
 
@@ -80,7 +78,7 @@ Astro / React UI, CSS materials, SVG / Canvas, build-time OG images
 Tailwind utilities / typography / component library styling
 ```
 
-The site semantic token layer is the source of truth. Tailwind utilities, typography variables, React Bits effects, Liquid Glass UI controls, and shadcn variables derive shared UI colors and fonts from it.
+The site semantic token layer is the source of truth. Tailwind utilities, typography variables, React Bits effects and shadcn variables derive shared UI colors and fonts from it.
 
 ### Architecture change — fixed dark theme (2026-12-09)
 
