@@ -9,7 +9,7 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig([
   {
-    ignores: ['dist/**', '.astro/**', 'node_modules/**'],
+    ignores: ['dist/**', '.astro/**', 'node_modules/**', 'src/components/reactbits/'],
   },
 
   // JavaScript / TypeScript
@@ -83,33 +83,6 @@ export default defineConfig([
       'perfectionist/sort-named-imports': 'off',
       'prefer-const': 'off',
       'react-hooks/refs': 'off',
-    },
-  },
-  // Preserve official React Bits registry source for upstream updates.
-  {
-    files: ['src/components/reactbits/{BlurText,Magnet,SpotlightCard,TargetCursor,TextType}.tsx'],
-    rules: {
-      'perfectionist/sort-named-imports': 'off',
-      'react-hooks/refs': 'off',
-    },
-  },
-  {
-    files: ['src/components/reactbits/{BlurText,TextType}.tsx'],
-    rules: { 'react-hooks/set-state-in-effect': 'off' },
-  },
-  {
-    files: ['src/components/reactbits/TextType.tsx'],
-    rules: { 'perfectionist/sort-imports': 'off' },
-  },
-  {
-    files: ['src/components/reactbits/StarBorder.tsx'],
-    rules: { 'no-useless-assignment': 'off', 'react-hooks/refs': 'off' },
-  },
-  {
-    files: ['src/components/reactbits/DecryptedText.tsx'],
-    rules: {
-      'perfectionist/sort-imports': 'off',
-      'perfectionist/sort-named-imports': 'off',
     },
   },
 ]);

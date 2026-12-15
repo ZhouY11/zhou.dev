@@ -3,21 +3,6 @@
  * All material colors derive from the fixed site semantic theme.
  */
 @layer components {
-  .liquid-glass-popover {
-    background:
-      radial-gradient(
-        320px circle at var(--glass-mx, 50%) var(--glass-my, 0%),
-        color-mix(in srgb, var(--site-brand) 12%, transparent),
-        color-mix(in srgb, var(--site-accent) 3%, transparent) 45%,
-        transparent 72%
-      ),
-      linear-gradient(
-        160deg,
-        color-mix(in srgb, var(--site-bg-muted) 97%, transparent) 0%,
-        color-mix(in srgb, var(--site-bg-elevated) 98.5%, transparent) 100%
-      );
-  }
-
   .liquid-glass-button {
     position: relative;
     display: inline-flex;
@@ -26,7 +11,7 @@
     gap: 0.5rem;
     background:
       radial-gradient(
-        140px circle at var(--glass-mx, 50%) var(--glass-my, 50%),
+        140px circle at center,
         color-mix(in srgb, var(--site-fg) 20%, transparent),
         transparent 70%
       ),
@@ -154,7 +139,6 @@
     );
 }
 
-/* ReactBits-inspired subtle cosmic sheen & border light animations */
 @keyframes cosmic-shiny-sweep {
   0% {
     background-position: 180% 50%;
@@ -179,24 +163,6 @@
   background-clip: text;
   color: transparent;
   animation: cosmic-shiny-sweep 5.6s linear infinite;
-}
-
-@keyframes topology-signal-drop {
-  0% {
-    transform: translateY(-6px);
-    opacity: 0;
-  }
-  35% {
-    opacity: 0.95;
-  }
-  100% {
-    transform: translateY(18px);
-    opacity: 0;
-  }
-}
-
-.topology-pulse-dot {
-  animation: topology-signal-drop 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
 .glass-card {
@@ -307,7 +273,14 @@
   filter: drop-shadow(0 0 5px color-mix(in srgb, var(--site-brand) 65%, transparent));
 }
 
-.orbit-enter:focus-visible {
+.return-to-origin {
+  gap: 0.625rem;
+  letter-spacing: 0.025em;
+  box-shadow: inset 0 0 0 1px var(--site-border);
+}
+
+.orbit-enter:focus-visible,
+.return-to-origin:focus-visible {
   outline: 2px solid var(--site-ring);
   outline-offset: 4px;
 }
@@ -325,8 +298,7 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
 
 @media (prefers-reduced-motion: reduce) {
   .post-category-tabs > canvas,
-  .orbit-enter > canvas,
-  .return-to-origin > canvas {
+  .orbit-enter > canvas {
     display: none;
   }
   .post-category-tab-highlight {
@@ -336,11 +308,8 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
   .liquid-glass-button {
     transition: none;
   }
-  .cosmic-shiny-text,
-  .topology-pulse-dot {
-    animation: none;
-  }
   .cosmic-shiny-text {
+    animation: none;
     color: var(--site-fg);
     background-image: none;
   }

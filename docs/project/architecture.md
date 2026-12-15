@@ -38,7 +38,7 @@ Bring in individual source components as needed and adapt their styling to the s
 
 #### React Bits source and site wrappers
 
-Install official React Bits components with shadcn and pass `--path src/components/reactbits`. Import them through `@/components/reactbits/` and keep the installed source verbatim, including any companion styles. When replacing a local imitation, remove it after migrating its callers. Scope formatting and lint exceptions to the official files that need them. [React Bits installation](https://reactbits.dev/get-started/installation)
+Install official React Bits components with shadcn and pass `--path src/components/reactbits`. Import them through `@/components/reactbits/`. Reserve this directory for verbatim registry source and companion styles. Prettier and ESLint ignore the entire directory, including new components. When replacing a local imitation, remove it after migrating its callers. [React Bits installation](https://reactbits.dev/get-started/installation)
 
 Keep feature-specific wrappers in the directory that owns them. For example, `SiteCursor` wraps `TargetCursor` in the shared layout and owns cursor selectors and availability. Put site components used across features in `src/components/shared/`. Recheck both the wrapper and file integrity when upgrading registry source.
 
