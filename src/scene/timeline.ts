@@ -589,7 +589,7 @@ export function computeUnifiedWorkProgress(
  * Computes responsive, continuous 3D transform for each Selected Work:
  * - Zero dead-zone stalls: subtle orbital drift keeps the showcase responsive across 100% of scroll travel.
  * - Agile pitch-tilted approach (0.00-0.36): rises cleanly from +46deg flat depth (-320px Z, 0.58x) to upright.
- * - Staggered Liquid Glass panel (0.22-0.44): enters smoothly once any prior panel has cleared (p >= 0.80).
+ * - Staggered work information panel (0.22-0.44): enters smoothly once any prior panel has cleared (p >= 0.80).
  * - Continuous exit (0.70-0.96): glides forward past camera as the next work rises in deep orbit.
  */
 export function computeWorkTransform(
@@ -614,7 +614,6 @@ export function computeWorkTransform(
   const visualScale = lerp(0.52, 0.985, enterT) + lerp(0, 0.03, driftT) + lerp(0, 0.08, exitT);
   const visualOpacity = smoothstep(0.0, 0.14, p) * (1 - smoothstep(0.68, 0.84, p));
 
-  // Liquid Glass panel waits until p >= 0.22 (after prior panel fades out cleanly by p_{i-1} = 0.78)
   const panelEnterT = smootherstep(0.22, 0.44, p);
   const panelExitT = smootherstep(0.66, 0.78, p);
 

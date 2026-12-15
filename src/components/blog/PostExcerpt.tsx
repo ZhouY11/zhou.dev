@@ -2,14 +2,14 @@ import type { PostSummary } from '@/types/blog';
 
 import { ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion, type Transition } from 'motion/react';
-import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 
-import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import GlassCard from '@/components/shared/GlassCard';
 import { formatDate } from '@/lib/date';
 
 import BlurHeading from '../shared/BlurHeading';
 import DecodeLabel from '../shared/DecodeLabel';
+import PostCategoryFilter from './PostCategoryFilter';
 
 interface Props {
   posts: PostSummary[];
@@ -34,25 +34,12 @@ export default function PostExcerpt({ posts }: Props) {
     [posts],
   );
   const [selectedCategory, setSelectedCategory] = useState('全部');
-  const filterRef = useRef<HTMLDivElement>(null);
   const prefersReduced = useSyncExternalStore<boolean | null>(
     subscribeReducedMotion,
     getReducedMotion,
     () => null,
   );
   const animateList = prefersReduced === false;
-
-  useLayoutEffect(() => {
-    // A lens drag can change selection through a synthetic click without moving focus.
-    const filter = filterRef.current;
-    const focused = document.activeElement;
-    if (!filter?.contains(focused) || !focused?.matches('[role="radio"][aria-checked="false"]')) {
-      return;
-    }
-    filter.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')?.focus({
-      preventScroll: true,
-    });
-  }, [selectedCategory]);
 
   const visiblePosts = useMemo(
     () =>
@@ -78,20 +65,12 @@ export default function PostExcerpt({ posts }: Props) {
         </div>
 
         {prefersReduced !== null && (
-          <div
-            ref={filterRef}
-            className="-m-2 max-w-[calc(100%+1rem)] self-start overflow-x-auto p-2 md:self-auto md:overflow-visible"
-          >
-            <GlassTabs
-              aria-label="按分类筛选文章"
-              value={selectedCategory}
-              onValueChange={setSelectedCategory}
-              options={categories.map((category) => ({ value: category, label: category }))}
-              size="md"
-              className="post-category-tabs"
-              highlightClassName="post-category-tab-highlight"
-            />
-          </div>
+          <PostCategoryFilter
+            categories={categories}
+            value={selectedCategory}
+            onChange={setSelectedCategory}
+            reducedMotion={prefersReduced}
+          />
         )}
       </div>
 

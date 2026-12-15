@@ -1,9 +1,9 @@
 /*
- * Cosmic Visual System & Apple Liquid Glass Material
+ * Cosmic Visual System
  * All material colors derive from the fixed site semantic theme.
  */
 @layer components {
-  .liquid-glass-button {
+  .work-website-link {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -32,12 +32,12 @@
       background 180ms var(--site-ease-material);
   }
 
-  .liquid-glass-button:hover {
+  .work-website-link:hover {
     transform: translateY(-1px);
     border-color: color-mix(in srgb, var(--site-fg) 34%, transparent);
   }
 
-  .liquid-glass-button:active {
+  .work-website-link:active {
     transform: translateY(0) scale(0.985);
   }
 }
@@ -192,55 +192,59 @@
   }
 }
 
-/* Home article filter styling for the Liquid Glass UI registry component. */
-.post-category-tabs {
-  background-color: color-mix(in srgb, var(--site-bg-elevated) 74%, transparent);
-  background-image: linear-gradient(
-    155deg,
-    color-mix(in srgb, var(--site-fg) 11%, transparent),
-    var(--site-brand-soft) 36%,
-    transparent 76%
-  );
+.post-category-filter {
+  flex: none;
+  align-self: flex-start;
+  max-width: calc(100% + 2rem);
+  margin: -1rem;
+  padding: 1rem;
+  overflow-x: auto;
+}
+
+.post-category-filter nav {
+  display: flex;
+  width: max-content;
+  max-width: none;
+  padding: 0.375rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--site-bg-elevated) 72%, transparent);
   box-shadow:
     inset 0 0 0 1px var(--site-border),
-    inset 0 1px 0 color-mix(in srgb, var(--site-fg) 15%, transparent),
-    0 5px 16px color-mix(in srgb, var(--site-shadow) 30%, transparent);
-  backdrop-filter: blur(12px) saturate(125%);
+    inset 0 1px 0 var(--site-brand-soft);
+  backdrop-filter: blur(14px) saturate(130%);
+  overflow: clip;
+  overflow-clip-margin: 1rem;
 }
 
-.post-category-tab-highlight {
-  background-color: color-mix(in srgb, var(--site-brand) 26%, var(--site-bg-muted));
-  background-image: linear-gradient(
-    160deg,
-    color-mix(in srgb, var(--site-fg) 16%, transparent),
-    transparent 64%
-  );
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--site-brand) 45%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--site-fg) 24%, transparent),
-    0 1px 8px var(--site-brand-soft);
+.post-category-filter ul {
+  --gn-x: clamp(0.55rem, 4vw - 0.25rem, 0.9375rem);
+  --gn-muted: var(--site-fg-secondary);
+  --gn-ink: var(--site-fg);
 }
 
-.post-category-tabs [role='radio'] {
-  padding-inline: clamp(0.625rem, 3.125vw, 0.875rem);
-  color: var(--site-fg-muted);
-  font-weight: 550;
-}
-
-.post-category-tabs [role='radio'][aria-checked='true'] {
-  color: var(--site-fg);
-}
-
-@media (hover: hover) {
-  .post-category-tabs [role='radio']:not([aria-checked='true']):hover {
-    color: var(--site-fg);
-  }
-}
-
-.post-category-tabs [role='radio']:focus-visible {
-  --tw-ring-color: transparent;
+.post-category-filter button:focus-visible {
   outline: 2px solid var(--site-ring);
   outline-offset: 2px;
+}
+
+.post-category-filter[data-static] [aria-hidden='true'] {
+  display: none !important;
+}
+
+.post-category-filter[data-static] button {
+  transition: none;
+}
+
+.post-category-filter[data-static] button[aria-checked='true'] {
+  color: var(--site-brand-foreground);
+  background: var(--site-brand);
+}
+
+@media (min-width: 48rem) {
+  .post-category-filter {
+    align-self: center;
+    max-width: calc(55% + 2rem);
+  }
 }
 
 .post-excerpt-list article + article {
@@ -297,15 +301,10 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .post-category-tabs > canvas,
   .orbit-enter > canvas {
     display: none;
   }
-  .post-category-tab-highlight {
-    opacity: 1;
-  }
-  .post-category-tabs [role='radio'],
-  .liquid-glass-button {
+  .work-website-link {
     transition: none;
   }
   .cosmic-shiny-text {
