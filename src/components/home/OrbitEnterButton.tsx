@@ -7,14 +7,17 @@ export default function OrbitEnterButton() {
   const theme = typeof document === 'undefined' ? null : getComputedStyle(document.documentElement);
 
   const handleEnterOrbit = () => {
-    const target = document.querySelector('[data-horizon-anchor], #works, #projects');
+    const target = document.getElementById('works');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target?.focus({ preventScroll: true });
     target?.scrollIntoView({ behavior: reduce ? 'instant' : 'smooth', block: 'start' });
   };
 
   return (
     <SiteMagnet>
       <StarBorder
+        as="a"
+        href="#works"
         className="orbit-enter group"
         color={theme?.getPropertyValue('--site-brand').trim()}
         backgroundColor="var(--site-bg-elevated)"
@@ -27,7 +30,11 @@ export default function OrbitEnterButton() {
         glow={0.75}
         sparkle
         hover="lap"
-        onClick={handleEnterOrbit}
+        onClick={(event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          handleEnterOrbit();
+        }}
       >
         <svg
           aria-hidden="true"

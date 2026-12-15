@@ -18,8 +18,60 @@ const featuredProjects = await getFeaturedProjects(3);
 <BaseLayout>
   <BlackHoleStage slot="backdrop" client:load mode="full" />
   <Hero />
-  <SelectedWorks works={featuredWorks} />
-  <SelectedProjects projects={featuredProjects} />
-  <SelectedWriting posts={featuredPosts} />
-  <ClosingCTA />
+  <div class="home-reading">
+    <SelectedWorks works={featuredWorks} />
+    <SelectedProjects projects={featuredProjects} />
+    <SelectedWriting posts={featuredPosts} />
+    <ClosingCTA />
+  </div>
 </BaseLayout>
+
+<script>
+  import { readBrowserTouchChromeFlag, resolveNextViewportDimensions } from '@/scene/viewport-lock';
+
+  // Resizing a multi-screen hero can otherwise move the reader several sections.
+  const sections = document.querySelectorAll<HTMLElement>('main section, footer');
+  const measure = () =>
+    Array.from(sections, (section) => {
+      const { top, height } = section.getBoundingClientRect();
+      const inset = Math.max(0, -parseFloat(getComputedStyle(section).scrollMarginTop));
+      return { top: top + window.scrollY, inset, height: height - inset };
+    });
+  const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
+  const touch = readBrowserTouchChromeFlag();
+  let size = viewport();
+  let layout = measure();
+  let position = window.scrollY;
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      // Ignore scroll anchoring while the browser is laying out the new viewport.
+      if (!resolveNextViewportDimensions(size, viewport(), touch).changed) {
+        position = window.scrollY;
+      }
+    },
+    { passive: true },
+  );
+
+  const observer = new ResizeObserver(() => {
+    const next = resolveNextViewportDimensions(size, viewport(), touch);
+    const updated = measure();
+    if (next.changed) {
+      const index = layout.findLastIndex(({ top }) => top <= position + 1);
+      if (index >= 0) {
+        const from = layout[index];
+        const to = updated[index];
+        const fraction = Math.max(0, position - from.top - from.inset) / Math.max(from.height, 1);
+        window.scrollTo({
+          top: to.top + to.inset + fraction * to.height,
+          behavior: 'instant',
+        });
+      }
+      size = next;
+    }
+    layout = updated;
+    position = window.scrollY;
+  });
+  sections.forEach((section) => observer.observe(section));
+</script>

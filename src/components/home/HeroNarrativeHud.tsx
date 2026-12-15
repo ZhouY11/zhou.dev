@@ -80,7 +80,7 @@ export default function HeroNarrativeHud() {
             {HERO_PHASE_LABELS[phaseInfo.phase] ?? phaseInfo.phaseLabel}
           </span>
         </div>
-        <span className="hero-interaction-cue font-sans text-[11px] tracking-wide text-fg-subtle/80">
+        <span className="hero-interaction-cue font-sans text-xs tracking-wide text-fg-muted">
           移动鼠标折射时空 · 点击触发引力涟漪
         </span>
       </div>

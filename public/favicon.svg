@@ -1,27 +1,145 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
   <defs>
-    <linearGradient id="bg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#18181B"/>
-      <stop offset="1" stop-color="#09090B"/>
+    <!-- Deep obsidian cosmic void background -->
+    <radialGradient id="bg-void" cx="44%" cy="48%" r="74%">
+      <stop offset="0%" stop-color="#151234" />
+      <stop offset="52%" stop-color="#070714" />
+      <stop offset="100%" stop-color="#020207" />
+    </radialGradient>
+
+    <!-- Soft gravitational violet/blue corona behind the black hole -->
+    <radialGradient id="bh-corona" cx="50%" cy="50%" r="50%">
+      <stop offset="28%" stop-color="#030308" stop-opacity="1" />
+      <stop offset="58%" stop-color="#C4B5FD" stop-opacity="0.46" />
+      <stop offset="84%" stop-color="#9FB8FF" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#9FB8FF" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Luminous photon ring framing the Z singularity -->
+    <linearGradient id="photon-ring" x1="14" y1="16" x2="44" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.90" />
+      <stop offset="50%" stop-color="#C4B5FD" stop-opacity="0.80" />
+      <stop offset="100%" stop-color="#9FB8FF" stop-opacity="0.68" />
     </linearGradient>
-    <linearGradient id="accent" x1="38" y1="45" x2="57" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#8B5CF6"/>
-      <stop offset="1" stop-color="#6366F1"/>
+
+    <!-- Full tilted accretion orbit gradient -->
+    <linearGradient id="disk-orbit" x1="4.5" y1="40.9" x2="53.5" y2="23.1" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9FB8FF" stop-opacity="0.42" />
+      <stop offset="50%" stop-color="#DDD6FE" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#C4B5FD" stop-opacity="0.42" />
+    </linearGradient>
+
+    <!-- Front relativistic accretion sweep threading across Z's diagonal -->
+    <linearGradient id="disk-front" x1="4.5" y1="40.9" x2="53.5" y2="23.1" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9FB8FF" stop-opacity="0" />
+      <stop offset="16%" stop-color="#C4B5FD" stop-opacity="0.84" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.94" />
+      <stop offset="84%" stop-color="#DDD6FE" stop-opacity="0.80" />
+      <stop offset="100%" stop-color="#C4B5FD" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Crisp luminous gradient for the geometric `Z` brand lettermark -->
+    <linearGradient id="z-letter" x1="17" y1="17" x2="41" y2="47" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="60%" stop-color="#F1ECFF" />
+      <stop offset="100%" stop-color="#D2C6FF" />
+    </linearGradient>
+
+    <!-- Captured ringless planet `.` lit on its black-hole-facing limb -->
+    <radialGradient id="planet-body" cx="24%" cy="32%" r="76%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="44%" stop-color="#DDD6FE" />
+      <stop offset="78%" stop-color="#7C6BB8" />
+      <stop offset="100%" stop-color="#211C3D" />
+    </radialGradient>
+
+    <!-- Electric plasma aura & spark gradients arcing cleanly above Z -->
+    <linearGradient id="plasma-glow" x1="18" y1="15" x2="44" y2="17" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9FB8FF" stop-opacity="0" />
+      <stop offset="38%" stop-color="#9FB8FF" stop-opacity="0.46" />
+      <stop offset="68%" stop-color="#C4B5FD" stop-opacity="0.48" />
+      <stop offset="100%" stop-color="#9FB8FF" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="plasma-arc" x1="19" y1="14" x2="43" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9FB8FF" stop-opacity="0" />
+      <stop offset="32%" stop-color="#C4B5FD" stop-opacity="0.92" />
+      <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.98" />
+      <stop offset="100%" stop-color="#9FB8FF" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Tidal capture stream curving beneath Z's foot toward the black hole -->
+    <linearGradient id="tidal-wisp" x1="47.5" y1="46.5" x2="35" y2="47" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ECE7FF" stop-opacity="0.86" />
+      <stop offset="60%" stop-color="#C4B5FD" stop-opacity="0.50" />
+      <stop offset="100%" stop-color="#9FB8FF" stop-opacity="0" />
     </linearGradient>
   </defs>
 
-  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)"/>
-  <rect x="2.5" y="2.5" width="59" height="59" rx="14.5" fill="none" stroke="#27272A"/>
+  <!-- Full-canvas rounded obsidian badge for crisp contrast on light and dark tabs -->
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="16.5" fill="url(#bg-void)" stroke="#C4B5FD" stroke-opacity="0.24" stroke-width="1.5" />
 
-  <!-- Geometric Z -->
+  <!-- Gravitational corona haze centered around singularity (29, 32) -->
+  <circle cx="29" cy="32" r="24.5" fill="url(#bh-corona)" />
+
+  <!-- Orbiting electric plasma filament above the upper photon rim -->
   <path
-    d="M16 15H49V24L28 47H16V39L36 24H16V15Z"
-    fill="#FAFAFA"
+    d="M 17.8 14.8 A 18.8 18.8 0 0 1 43.2 17.6"
+    stroke="url(#plasma-glow)"
+    stroke-width="2.6"
+    stroke-linecap="round"
+  />
+  <path
+    d="M 18.6 14.2 L 22.8 12.6 L 26.8 13.4 L 31.2 11.4 L 35.4 13.2 L 39.4 13.6 L 42.6 16.4"
+    stroke="url(#plasma-arc)"
+    stroke-width="1.15"
+    stroke-linecap="round"
+    stroke-linejoin="round"
   />
 
-  <!-- Brand accent cut -->
-  <path
-    d="M35.5 42H50V50H28.5L35.5 42Z"
-    fill="url(#accent)"
+  <!-- Seamless tilted (-20deg) accretion orbit centered at (29, 32) -->
+  <ellipse
+    cx="29"
+    cy="32"
+    rx="26.0"
+    ry="7.3"
+    transform="rotate(-20 29 32)"
+    stroke="url(#disk-orbit)"
+    stroke-width="2.0"
   />
+
+  <!-- Event horizon shadow core + luminous photon ring framing the Z -->
+  <circle cx="29" cy="32" r="14.2" fill="#030308" />
+  <circle cx="29" cy="32" r="15.6" stroke="url(#photon-ring)" stroke-width="2.1" />
+
+  <!-- Sleek geometric `Z` brand lettermark aligned to cosmic center (29, 32) -->
+  <path
+    d="M 17.5 17.5 L 40.5 17.5 L 40.5 22.2 L 24.4 41.8 L 40.5 41.8 L 40.5 46.5 L 17.5 46.5 L 17.5 41.8 L 33.6 22.2 L 17.5 22.2 Z"
+    fill="url(#z-letter)"
+  />
+
+  <!-- Subtle dark trough underneath front sweep where it threads across Z's diagonal -->
+  <path
+    d="M 34.4 30.0 A 26.0 7.3 -20 0 1 23.6 34.0"
+    stroke="#030308"
+    stroke-opacity="0.30"
+    stroke-width="3.0"
+    stroke-linecap="round"
+  />
+
+  <!-- Front luminous accretion sweep threading across Z's waist -->
+  <path
+    d="M 53.43 23.11 A 26.0 7.3 -20 0 1 4.57 40.89"
+    stroke="url(#disk-front)"
+    stroke-width="2.5"
+    stroke-linecap="butt"
+  />
+
+  <!-- Tidal matter wisp + captured ringless planet `.` aligned with Z baseline (`Z.`) -->
+  <path
+    d="M 47.4 45.8 Q 42.8 49.4 36.2 49.2"
+    stroke="url(#tidal-wisp)"
+    stroke-width="1.25"
+    stroke-linecap="round"
+  />
+  <circle cx="49.8" cy="44.2" r="3.2" fill="url(#planet-body)" />
 </svg>

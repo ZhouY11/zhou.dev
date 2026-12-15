@@ -93,6 +93,23 @@ const nav = siteConfig.nav.map((item) => ({
     }
 
     if (mobileNav) {
+      const desktop = window.matchMedia('(min-width: 768px)');
+      desktop.addEventListener(
+        'change',
+        () => {
+          if (desktop.matches) mobileNav.open = false;
+        },
+        { signal },
+      );
+      mobileNav.addEventListener(
+        'focusout',
+        (event) => {
+          if (event.relatedTarget instanceof Node && !mobileNav.contains(event.relatedTarget)) {
+            mobileNav.open = false;
+          }
+        },
+        { signal },
+      );
       window.addEventListener(
         'keydown',
         (e) => {
