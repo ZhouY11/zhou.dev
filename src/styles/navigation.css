@@ -6,7 +6,6 @@
 
 .site-header-bar {
   position: relative;
-  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -33,9 +32,9 @@
 
 .site-header-glass-surface {
   position: absolute;
-  z-index: -1;
   inset: 0;
   border-radius: inherit;
+  background-color: color-mix(in srgb, var(--site-bg-elevated) 36%, transparent);
   opacity: 0;
   pointer-events: none;
   transition: opacity 350ms var(--site-ease-material);
@@ -49,6 +48,12 @@
   .site-header-glass-surface {
     background-color: color-mix(in srgb, var(--site-bg-elevated) 92%, transparent);
   }
+}
+
+.site-header-brand,
+.site-header-links,
+.site-header-actions {
+  z-index: 1;
 }
 
 .site-header-brand {

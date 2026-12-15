@@ -479,9 +479,14 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
   padding-bottom: max(var(--hero-bottom-safe), env(safe-area-inset-bottom));
 }
 
+:root:not([data-webgl-state='active']) #hero {
+  clip-path: inset(-100lvh 0 0);
+}
+
 .hero-editorial-scrim {
-  position: absolute;
+  position: fixed;
   inset: 0;
+  height: 100lvh;
   will-change: opacity;
   background: linear-gradient(
     180deg,
