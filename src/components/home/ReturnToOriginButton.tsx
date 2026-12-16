@@ -1,8 +1,10 @@
 import { ArrowUp } from 'lucide-react';
+import { fgHex, fgSubtleHex } from 'virtual:site-colors';
 
 import SpecularButton from '@/components/reactbits/SpecularButton';
 import SiteMagnet from '@/components/shared/SiteMagnet';
 import { useTextMotion } from '@/components/shared/useTextMotion';
+
 export default function ReturnToOriginButton() {
   const animated = useTextMotion();
   const handleReturn = () => {
@@ -13,7 +15,7 @@ export default function ReturnToOriginButton() {
 
   const content = (
     <>
-      <span className="grid size-7 place-items-center rounded-full bg-brand/10 text-brand">
+      <span className="grid size-7 place-items-center rounded-full bg-brand-soft text-brand-text">
         <ArrowUp size={16} strokeWidth={1.7} aria-hidden="true" />
       </span>
       回到视界起点
@@ -24,7 +26,7 @@ export default function ReturnToOriginButton() {
     return (
       <a
         href="#main-content"
-        className="return-to-origin inline-flex items-center rounded-full bg-brand/10 px-5 py-2.5 text-sm font-medium text-fg"
+        className="return-to-origin inline-flex items-center rounded-full bg-brand-soft px-5 py-2.5 text-sm font-medium text-fg"
         onClick={(event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
@@ -36,7 +38,6 @@ export default function ReturnToOriginButton() {
     );
   }
 
-  const theme = getComputedStyle(document.documentElement);
   return (
     <SiteMagnet>
       <SpecularButton
@@ -44,11 +45,11 @@ export default function ReturnToOriginButton() {
         size="sm"
         radius={999}
         tint="var(--site-brand)"
-        tintOpacity={0.1}
+        tintOpacity={0.12}
         blur={12}
         textColor="var(--site-fg)"
-        lineColor={theme.getPropertyValue('--site-fg').trim()}
-        baseColor={theme.getPropertyValue('--site-fg-subtle').trim()}
+        lineColor={fgHex}
+        baseColor={fgSubtleHex}
         idleIntensity={0.5}
         thickness={1.5}
         proximity={150}

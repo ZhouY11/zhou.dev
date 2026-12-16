@@ -380,7 +380,7 @@ export default function WorkCard({ works }: Props) {
                         <h3 className="mb-2 font-heading text-xl leading-snug font-semibold tracking-tight text-fg sm:text-2xl">
                           {work.title}
                         </h3>
-                        <p className="mb-3 text-sm leading-relaxed text-pretty text-brand">
+                        <p className="mb-3 text-sm leading-relaxed text-pretty text-brand-text">
                           {work.subtitle}
                         </p>
                         <p className="mb-4 text-[0.9375rem] leading-[1.7] text-pretty text-fg-secondary sm:text-base">
@@ -396,7 +396,7 @@ export default function WorkCard({ works }: Props) {
                           </div>
                         )}
 
-                        <div className="mb-5 text-xs text-fg-subtle">{work.tags.join(' · ')}</div>
+                        <div className="mb-5 text-xs text-fg-on-glass">{work.tags.join(' · ')}</div>
 
                         <div className="flex flex-wrap items-center gap-3">
                           {work.website && (

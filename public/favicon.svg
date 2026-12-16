@@ -10,32 +10,32 @@
     <!-- Soft gravitational violet/blue corona behind the black hole -->
     <radialGradient id="bh-corona" cx="50%" cy="50%" r="50%">
       <stop offset="28%" stop-color="#030308" stop-opacity="1" />
-      <stop offset="58%" stop-color="#C4B5FD" stop-opacity="0.46" />
-      <stop offset="84%" stop-color="#9FB8FF" stop-opacity="0.16" />
-      <stop offset="100%" stop-color="#9FB8FF" stop-opacity="0" />
+      <stop offset="58%" stop-color="#978CFE" stop-opacity="0.46" />
+      <stop offset="84%" stop-color="#88BFFD" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#88BFFD" stop-opacity="0" />
     </radialGradient>
 
     <!-- Luminous photon ring framing the Z singularity -->
     <linearGradient id="photon-ring" x1="14" y1="16" x2="44" y2="48" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.90" />
-      <stop offset="50%" stop-color="#C4B5FD" stop-opacity="0.80" />
-      <stop offset="100%" stop-color="#9FB8FF" stop-opacity="0.68" />
+      <stop offset="50%" stop-color="#978CFE" stop-opacity="0.80" />
+      <stop offset="100%" stop-color="#88BFFD" stop-opacity="0.68" />
     </linearGradient>
 
     <!-- Full tilted accretion orbit gradient -->
     <linearGradient id="disk-orbit" x1="4.5" y1="40.9" x2="53.5" y2="23.1" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#9FB8FF" stop-opacity="0.42" />
+      <stop offset="0%" stop-color="#88BFFD" stop-opacity="0.42" />
       <stop offset="50%" stop-color="#DDD6FE" stop-opacity="0.72" />
-      <stop offset="100%" stop-color="#C4B5FD" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#978CFE" stop-opacity="0.42" />
     </linearGradient>
 
     <!-- Front relativistic accretion sweep threading across Z's diagonal -->
     <linearGradient id="disk-front" x1="4.5" y1="40.9" x2="53.5" y2="23.1" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#9FB8FF" stop-opacity="0" />
-      <stop offset="16%" stop-color="#C4B5FD" stop-opacity="0.84" />
+      <stop offset="0%" stop-color="#88BFFD" stop-opacity="0" />
+      <stop offset="16%" stop-color="#978CFE" stop-opacity="0.84" />
       <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.94" />
       <stop offset="84%" stop-color="#DDD6FE" stop-opacity="0.80" />
-      <stop offset="100%" stop-color="#C4B5FD" stop-opacity="0" />
+      <stop offset="100%" stop-color="#978CFE" stop-opacity="0" />
     </linearGradient>
 
     <!-- Crisp luminous gradient for the geometric `Z` brand lettermark -->
@@ -55,28 +55,28 @@
 
     <!-- Electric plasma aura & spark gradients arcing cleanly above Z -->
     <linearGradient id="plasma-glow" x1="18" y1="15" x2="44" y2="17" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#9FB8FF" stop-opacity="0" />
-      <stop offset="38%" stop-color="#9FB8FF" stop-opacity="0.46" />
-      <stop offset="68%" stop-color="#C4B5FD" stop-opacity="0.48" />
-      <stop offset="100%" stop-color="#9FB8FF" stop-opacity="0" />
+      <stop offset="0%" stop-color="#88BFFD" stop-opacity="0" />
+      <stop offset="38%" stop-color="#88BFFD" stop-opacity="0.46" />
+      <stop offset="68%" stop-color="#978CFE" stop-opacity="0.48" />
+      <stop offset="100%" stop-color="#88BFFD" stop-opacity="0" />
     </linearGradient>
     <linearGradient id="plasma-arc" x1="19" y1="14" x2="43" y2="16" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#9FB8FF" stop-opacity="0" />
-      <stop offset="32%" stop-color="#C4B5FD" stop-opacity="0.92" />
+      <stop offset="0%" stop-color="#88BFFD" stop-opacity="0" />
+      <stop offset="32%" stop-color="#978CFE" stop-opacity="0.92" />
       <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.98" />
-      <stop offset="100%" stop-color="#9FB8FF" stop-opacity="0" />
+      <stop offset="100%" stop-color="#88BFFD" stop-opacity="0" />
     </linearGradient>
 
     <!-- Tidal capture stream curving beneath Z's foot toward the black hole -->
     <linearGradient id="tidal-wisp" x1="47.5" y1="46.5" x2="35" y2="47" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#ECE7FF" stop-opacity="0.86" />
-      <stop offset="60%" stop-color="#C4B5FD" stop-opacity="0.50" />
-      <stop offset="100%" stop-color="#9FB8FF" stop-opacity="0" />
+      <stop offset="60%" stop-color="#978CFE" stop-opacity="0.50" />
+      <stop offset="100%" stop-color="#88BFFD" stop-opacity="0" />
     </linearGradient>
   </defs>
 
   <!-- Full-canvas rounded obsidian badge for crisp contrast on light and dark tabs -->
-  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="16.5" fill="url(#bg-void)" stroke="#C4B5FD" stroke-opacity="0.24" stroke-width="1.5" />
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="16.5" fill="url(#bg-void)" stroke="#978CFE" stroke-opacity="0.24" stroke-width="1.5" />
 
   <!-- Gravitational corona haze centered around singularity (29, 32) -->
   <circle cx="29" cy="32" r="24.5" fill="url(#bh-corona)" />

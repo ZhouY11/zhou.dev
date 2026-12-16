@@ -19,7 +19,7 @@ const { series } = Astro.props;
       </p>
 
       <h2 id="article-series-title" class="mt-3 text-lg font-semibold text-fg">
-        <a href={`/blog/series/${series.id}`} class="rounded-md focus-ring hover:text-brand">
+        <a href={`/blog/series/${series.id}`} class="rounded-md focus-ring hover:text-brand-text">
           {series.title}
         </a>
       </h2>
@@ -41,7 +41,7 @@ const { series } = Astro.props;
             <a href={series.previous.href} class="group block rounded-lg focus-ring text-sm">
               <span class="text-fg-subtle">← 上一篇</span>
 
-              <span class="mt-1 block font-medium text-fg group-hover:text-brand">
+              <span class="mt-1 block font-medium text-fg group-hover:text-brand-text">
                 {series.previous.title}
               </span>
             </a>
@@ -53,7 +53,7 @@ const { series } = Astro.props;
             <a href={series.next.href} class="group block rounded-lg focus-ring text-sm">
               <span class="text-fg-subtle">下一篇 →</span>
 
-              <span class="mt-1 block font-medium text-fg group-hover:text-brand">
+              <span class="mt-1 block font-medium text-fg group-hover:text-brand-text">
                 {series.next.title}
               </span>
             </a>

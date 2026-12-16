@@ -12,8 +12,8 @@
 - CSS owns normal responsive layout.
 - Use site semantic tokens as the theme source of truth. All component library styling adapts to those tokens.
 - The site is dark-only, led by the black-hole homepage. Do not add theme switching or system/light theme behavior.
-- Define shared UI colors and fonts in `src/styles/tokens.css` using `--site-*`; consume semantic utilities or adapters instead of hardcoded UI palettes.
-- Preserve the Chinese-first product direction, deep-space/lavender palette, and original Inter typography. Keep the Luma component language for lightweight reading controls.
+- Define shared UI colors and fonts in `src/styles/tokens.css` using `--site-*`. Follow the [color system](docs/project/color-system.md) for sRGB-gamut OKLCH, semantic CSS and static HEX/RGB imports from `virtual:site-colors`.
+- Preserve the Chinese-first product direction, deep-space palette with Iris Blue and ice-blue lighting, and original Inter typography. Keep the Luma component language for lightweight reading controls.
 
 ## Project Context
 

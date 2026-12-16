@@ -93,14 +93,14 @@ export default function PostExcerpt({ posts }: Props) {
                     className="post-excerpt-link group grid gap-4 px-4 py-5 motion-safe:transition-colors sm:px-7 sm:py-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-8"
                   >
                     <div className="min-w-0 wrap-anywhere">
-                      <h3 className="font-heading text-lg leading-snug font-semibold text-fg group-hover:text-brand group-focus-visible:text-brand motion-safe:transition-colors sm:text-xl">
+                      <h3 className="font-heading text-lg leading-snug font-semibold text-fg group-hover:text-brand-text group-focus-visible:text-brand-text motion-safe:transition-colors sm:text-xl">
                         {post.title}
                       </h3>
                       <p className="mt-2 max-w-[44em] text-[0.9375rem] leading-[1.7] text-pretty text-fg-muted sm:text-base">
                         {post.description}
                       </p>
                       {post.tags.length > 0 && (
-                        <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-fg-subtle">
+                        <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-fg-on-glass group-hover:text-fg-muted group-focus-visible:text-fg-muted motion-safe:transition-colors">
                           {post.tags.slice(0, 3).map((tag, index) => (
                             <li key={index}>#{tag}</li>
                           ))}
@@ -111,11 +111,11 @@ export default function PostExcerpt({ posts }: Props) {
                     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-highlight/10 pt-3 md:flex-col md:items-end md:border-t-0 md:pt-0">
                       <time
                         dateTime={post.publishedAt.toISOString()}
-                        className="font-mono-tabular text-xs text-fg-subtle"
+                        className="font-mono-tabular text-xs text-fg-on-glass group-hover:text-fg-muted group-focus-visible:text-fg-muted motion-safe:transition-colors"
                       >
                         {formatDate(post.publishedAt)}
                       </time>
-                      <span className="inline-flex items-center gap-2 text-sm font-medium whitespace-nowrap text-brand">
+                      <span className="inline-flex items-center gap-2 text-sm font-semibold whitespace-nowrap text-brand-text">
                         阅读全文
                         <span className="grid size-7 place-items-center rounded-full border border-brand/24 bg-brand-soft group-hover:border-brand/50 group-focus-visible:border-brand/50 motion-safe:transition-colors">
                           <ArrowRight className="size-3.5" aria-hidden="true" />

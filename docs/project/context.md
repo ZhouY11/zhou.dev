@@ -1,6 +1,6 @@
 # Zhou.dev Project Context
 
-Last updated 2026-12-15 for the homepage interaction architecture.
+Last updated 2026-12-16 for the CSS-first color system and Iris Blue palette.
 
 ## Current State
 
@@ -11,9 +11,9 @@ Current visual product decision:
 - The homepage is Zhou.dev's primary personal-brand surface. The black hole defines the site's visual direction and anchors the homepage effects.
 - The [component architecture](./architecture.md#architecture-change--homepage-interactions-2026-12-15) uses React Bits for expressive motion and CSS for frosted surfaces. Site wrappers adapt effects to each control's behavior and accessibility needs.
 - All routes use a fixed dark theme; there is no theme switcher or system/light mode.
-- The deep-space backgrounds, lavender brand color, and ice-blue accents from the homepage replace the former Zinc color baseline.
+- Deep-space backgrounds frame an Iris Blue signature. The final line of the homepage title blends ice blue, Iris Blue and violet. Lighter iris ink marks links and focus, cool neutrals carry the text and ice blue supplies ambient light.
 - Original Inter typography remains the baseline. shadcn/ui (React Aria) and its Luma style serve lightweight controls on reading-first pages.
-- Shared UI colors and fonts have one source: `--site-*` semantic tokens in `src/styles/tokens.css`.
+- Shared UI colors and fonts live in `src/styles/tokens.css` as `--site-*` semantic tokens. The [color system](./color-system.md) uses sRGB-gamut OKLCH and supplies static renderer inputs through `virtual:site-colors`.
 
 Current production:
 

@@ -38,12 +38,12 @@ const { work, ogImage } = Astro.props;
       <h1 class="mb-4 font-heading text-3xl font-semibold tracking-tight text-fg sm:text-5xl">
         {work.data.title}
       </h1>
-      <p class="mb-10 max-w-2xl text-lg text-brand">
+      <p class="mb-10 max-w-2xl text-lg text-brand-text">
         {work.data.subtitle}
       </p>
 
       <div
-        class="mb-12 overflow-hidden rounded-2xl border border-highlight/15 bg-bg-elevated shadow-[0_28px_72px_-20px_color-mix(in_srgb,_var(--site-shadow)_85%,_transparent)]"
+        class="mb-12 overflow-hidden rounded-2xl border border-highlight/15 bg-bg-elevated shadow-[0_28px_72px_-20px_color-mix(in_srgb,var(--site-shadow)_85%,transparent)]"
       >
         <img
           src={work.data.cover.src}
@@ -73,7 +73,7 @@ const { work, ogImage } = Astro.props;
       </div>
 
       <div
-        class="prose max-w-none prose-headings:scroll-mt-24 prose-a:text-brand prose-pre:border prose-pre:border-border"
+        class="prose max-w-none prose-headings:scroll-mt-24 prose-pre:border prose-pre:border-border"
       >
         <slot />
       </div>

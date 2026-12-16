@@ -98,21 +98,21 @@ export default function ProjectShowcase({ projects }: Props) {
                 }}
                 className={`group relative w-full cursor-pointer overflow-hidden rounded-panel border px-4 py-4 text-left backdrop-blur-md transition-colors duration-200 sm:px-5 sm:py-4 ${
                   isSelected
-                    ? 'border-brand/50 bg-highlight/8 shadow-[0_0_28px_-10px_color-mix(in_srgb,_var(--site-brand)_38%,_transparent)]'
-                    : 'border-highlight/10 bg-highlight/2 hover:border-highlight/25 hover:hover:bg-highlight/4'
+                    ? 'border-brand/50 bg-highlight/8 shadow-[0_0_28px_-10px_color-mix(in_srgb,var(--site-brand)_38%,transparent)]'
+                    : 'border-highlight/10 bg-highlight/2 hover:border-highlight/25 hover:bg-highlight/4'
                 }`}
               >
                 <div className="font-mono-tabular relative z-10 mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
                   <span
                     className={`inline-flex items-center gap-2 transition-colors ${
-                      isSelected ? 'text-brand' : 'text-fg-muted'
+                      isSelected ? 'text-brand-text' : 'text-fg-muted'
                     }`}
                   >
                     <span
                       aria-hidden="true"
                       className={`h-1.5 w-1.5 shrink-0 rounded-full transition-all duration-200 ${
                         isSelected
-                          ? 'scale-100 bg-fg shadow-[0_0_8px_color-mix(in_srgb,_var(--site-brand)_95%,_transparent)]'
+                          ? 'scale-100 bg-brand shadow-[0_0_8px_color-mix(in_srgb,var(--site-brand)_95%,transparent)]'
                           : 'scale-[0.6] bg-highlight/25 group-hover:bg-highlight/50'
                       }`}
                     />
@@ -189,7 +189,7 @@ export default function ProjectShowcase({ projects }: Props) {
                           rel="noreferrer"
                           className="inline-flex items-center gap-1.5 text-fg-secondary transition-colors hover:text-fg"
                         >
-                          <Globe className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+                          <Globe className="h-3.5 w-3.5 text-brand-text" aria-hidden="true" />
                           <span>在线站点</span>
                         </a>
                       )}
@@ -200,7 +200,7 @@ export default function ProjectShowcase({ projects }: Props) {
                           rel="noreferrer"
                           className="inline-flex items-center gap-1.5 text-fg-secondary transition-colors hover:text-fg"
                         >
-                          <GitBranch className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+                          <GitBranch className="h-3.5 w-3.5 text-brand-text" aria-hidden="true" />
                           <span>源码仓库</span>
                         </a>
                       )}
@@ -220,7 +220,7 @@ export default function ProjectShowcase({ projects }: Props) {
 
                 {/* Clean Typographic Stack / Tags */}
                 {activeProject.tags.length > 0 && (
-                  <div className="font-mono-tabular mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-brand">
+                  <div className="font-mono-tabular mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-fg-on-glass">
                     {activeProject.tags.map((tag, idx) => (
                       <span key={tag} className="inline-flex items-center gap-3">
                         {idx > 0 && (
@@ -253,7 +253,7 @@ export default function ProjectShowcase({ projects }: Props) {
                           }}
                           className="flex items-start gap-3 rounded-control border border-highlight/6 bg-highlight/2.5 px-3.5 py-2.5 transition-colors hover:border-brand/30 hover:bg-highlight/[0.045]"
                         >
-                          <span className="font-mono-tabular shrink-0 pt-0.5 text-xs text-brand">
+                          <span className="font-mono-tabular shrink-0 pt-0.5 text-xs text-brand-text">
                             0{idx + 1}
                           </span>
                           <span className="text-sm leading-relaxed text-fg-secondary">
@@ -269,7 +269,7 @@ export default function ProjectShowcase({ projects }: Props) {
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-highlight/10 pt-5">
                   <a
                     href={activeProject.href}
-                    className="group inline-flex items-center gap-1.5 text-sm font-medium text-fg transition-colors hover:text-brand"
+                    className="group inline-flex items-center gap-1.5 text-sm font-medium text-fg transition-colors hover:text-brand-text"
                   >
                     <span>
                       {activeProject.href.startsWith('/notes/')
