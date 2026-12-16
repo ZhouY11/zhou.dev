@@ -12,8 +12,9 @@ const { projects } = Astro.props;
 
 <section
   id="projects"
+  tabindex="-1"
   aria-labelledby="engineering-heading"
-  class="relative z-10 pt-20 pb-8 sm:pb-20 lg:py-24"
+  class="relative z-10 pt-20 pb-8 focus:outline-none sm:pb-20 lg:py-24"
   data-interactive-ui="true"
 >
   <ProjectShowcase client:visible={{ rootMargin: '200px' }} projects={projects} />

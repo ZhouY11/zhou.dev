@@ -5,9 +5,10 @@ import ReturnToOriginButton from './ReturnToOriginButton';
 ---
 
 <section
-  id="horizon"
-  aria-labelledby="horizon-heading"
-  class="relative z-10 pt-24 pb-16 sm:pt-32 sm:pb-24"
+  id="about"
+  tabindex="-1"
+  aria-labelledby="about-heading"
+  class="relative z-10 pt-24 pb-16 focus:outline-none sm:pt-32 sm:pb-24"
   data-interactive-ui="true"
 >
   <div class="mx-auto max-w-5xl px-5 sm:px-8">
@@ -17,7 +18,7 @@ import ReturnToOriginButton from './ReturnToOriginButton';
       </p>
       <BlurHeading
         client:visible={{ rootMargin: '300px' }}
-        id="horizon-heading"
+        id="about-heading"
         text="持续构建，也持续记录。"
         className="mb-5 font-heading text-2xl leading-snug font-semibold tracking-tight text-fg drop-shadow-[0_2px_18px_color-mix(in_srgb,_var(--site-bg)_85%,_transparent)] sm:text-4xl md:text-[2.75rem]"
       />

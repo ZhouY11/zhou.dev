@@ -219,6 +219,12 @@ body:has(.home-reading) footer a {
   scroll-margin-top: calc(-6rem - 18svh);
 }
 
+#projects,
+#posts,
+#about {
+  scroll-margin-top: env(safe-area-inset-top, 0px);
+}
+
 .home-reading .blur-text {
   text-wrap: balance;
 }
