@@ -5,9 +5,10 @@ import ProjectShowcase from '../projects/ProjectShowcase';
 
 interface Props {
   projects: ProjectSummary[];
+  totalCount?: number;
 }
 
-const { projects } = Astro.props;
+const { projects, totalCount = projects.length } = Astro.props;
 ---
 
 <section
@@ -17,5 +18,9 @@ const { projects } = Astro.props;
   class="relative z-10 pt-20 pb-8 focus:outline-none sm:pb-20 lg:py-24"
   data-interactive-ui="true"
 >
-  <ProjectShowcase client:visible={{ rootMargin: '200px' }} projects={projects} />
+  <ProjectShowcase
+    client:visible={{ rootMargin: '200px' }}
+    projects={projects}
+    totalCount={totalCount}
+  />
 </section>
