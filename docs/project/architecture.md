@@ -69,16 +69,20 @@ Validate with at least two projects. Check that focus enters and leaves as expec
 ## Theme Architecture
 
 ```text
-<html data-theme="dark"> (fixed)
-        ↓
-src/styles/tokens.css — --site-* semantic tokens
-        ↓
-Astro / React UI, CSS materials, SVG / Canvas, build-time OG images
-        ↓
-Tailwind utilities / typography / component library styling
+src/styles/tokens.css — --site-* on :root (fixed dark)
+├─ Browser CSS → global.css / @theme inline → Astro, React, shadcn, SVG, materials
+└─ Vite → PostCSS + Culori → virtual:site-colors → Canvas, effect props, OG images
 ```
 
 The site semantic token layer is the source of truth. Tailwind utilities, typography variables, React Bits effects and shadcn variables derive shared UI colors and fonts from it.
+
+### Architecture change — CSS-first colors (2026-12-16)
+
+Author shared solid colors in OKLCH within the sRGB gamut. This replaces the six-digit HEX source requirement. It keeps CSS in control of the palette and gives static renderers a consistent color before hydration. See the [color system](./color-system.md) for token roles, component inputs and validation.
+
+The Vite plugin in `scripts/colors/vite-plugin.ts` reads the source stylesheet. PostCSS extracts declarations and Culori converts validated static colors to 8-bit sRGB. The virtual module exports only the HEX strings and RGB tuples needed by consumers. Changes invalidate the module in the client and server environments. The OG routes and effect wrappers now share this path, removing the OG regular expression and repeated DOM reads.
+
+The cost is a build plugin, a small typed export list and a restricted static color syntax. Scoped overrides and dynamic CSS expressions belong to the browser. A renderer that needs a live local color must resolve it at that boundary. Keep the converter and CSS parser out of the client bundle.
 
 ### Architecture change — fixed dark theme (2026-12-09)
 
@@ -91,12 +95,12 @@ The black-hole homepage now defines the whole site's visual direction. The produ
 
 ### Token ownership
 
-- `src/styles/tokens.css` owns `--site-*` colors, typography, radius, and shared material easing. The new deep-space/lavender palette takes precedence over the former Zinc palette.
+- `src/styles/tokens.css` owns `--site-*` colors, typography, radius, and shared material easing. The homepage title ends with an ice blue to Iris Blue to violet gradient. Use solid Iris Blue for selected fills, lighter iris ink for small links and focus, and ice blue for ambient light.
 - Use background tiers (`bg`, `bg-elevated`, `bg-muted`), text tiers (`fg`, `fg-secondary`, `fg-muted`, `fg-subtle`), brand/accent colors, and semantic border/status colors. Consolidate near-identical shades rather than adding a token per component.
 - Keep the original Inter Variable sans/heading stack and system monospace stack. Do not introduce a second display font family.
 - `src/styles/global.css` exposes semantic Tailwind utilities and adapters for the shadcn primitives actually present in the repository. Add chart/sidebar or other adapter families only when a component needs them.
-- CSS materials and SVG use the same variables; opacity and gradient geometry remain local. Canvas resolves the computed variables when initialized or resized. OG generation reads the same token file at build time and retains its existing Noto Sans SC fonts.
-- Keep leaf colors consumed by Canvas and OG as six-digit sRGB hex; derived semantic tokens can use aliases or color mixing. The OG bridge fails the build if a required leaf token is missing or invalid.
+- CSS materials and SVG use the same variables. Opacity and gradient geometry remain local. OG generation retains its existing Noto Sans SC fonts.
+- Give each effect prop the format its renderer can consume. Use CSS variables wherever supported and import concrete colors from `virtual:site-colors` when needed. Keep adaptations in site wrappers.
 - WebGL shader light/color calculations, syntax highlighting, raster content, and the third-party comment iframe are rendering/content systems, not alternate UI themes. Keep shader art direction separate from UI tokens; DOM overlays and fallbacks still consume site tokens.
 - Shared UI must not define literal palettes, legacy `--void-*`/`--text-*`/`--accent-*`/`--hairline-*` aliases, or unused token families.
 

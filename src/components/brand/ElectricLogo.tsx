@@ -1,4 +1,17 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import {
+  accentHex,
+  accentRgb,
+  brandHex,
+  brandRgb,
+  fgHex,
+  fgRgb,
+  highlightHex,
+} from 'virtual:site-colors';
+
+function withAlpha([r, g, b]: readonly [number, number, number], alpha: number) {
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
 
 interface ElectricLogoProps {
   compact?: boolean;
@@ -56,14 +69,6 @@ export default function ElectricLogo({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Canvas cannot resolve CSS variables directly. Refresh the semantic palette
-    // with its geometry rather than maintaining a separate JavaScript palette.
-    const colors = { fg: '', brand: '', accent: '', highlight: '' };
-    const withAlpha = (color: string, alpha: number) => {
-      const channels = [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16));
-      return `rgba(${channels.join(', ')}, ${alpha})`;
-    };
-
     let rafId = 0;
     let width = 148;
     let height = 56;
@@ -77,10 +82,6 @@ export default function ElectricLogo({
     let baselineY = height - 8;
 
     const syncMetrics = () => {
-      const theme = getComputedStyle(wrapper);
-      for (const name of ['fg', 'brand', 'accent', 'highlight'] as const) {
-        colors[name] = theme.getPropertyValue(`--site-${name}`).trim();
-      }
       const wrapRect = wrapper.getBoundingClientRect();
       const canvasRect = canvas.getBoundingClientRect();
       width = Math.max(Math.round(canvasRect.width || wrapRect.width), 120);
@@ -175,7 +176,7 @@ export default function ElectricLogo({
       if (withCore) {
         trace();
         ctx.shadowBlur = 0;
-        ctx.strokeStyle = colors.highlight;
+        ctx.strokeStyle = highlightHex;
         ctx.globalAlpha = Math.min(0.95, alpha * 0.92);
         ctx.lineWidth = Math.max(0.55, lineWidth * 0.45);
         ctx.stroke();
@@ -258,7 +259,7 @@ export default function ElectricLogo({
           1.7 + chaos * 2.5 + p.burst * 2.4 + proximity * 1.4,
           Math.min(0.95, shimmerAlpha),
           Math.floor(phase * 11.5) + i * 19,
-          i % 2 === 0 ? colors.brand : colors.accent,
+          i % 2 === 0 ? brandHex : accentHex,
           1.35 + energy * 0.35,
           true,
           9,
@@ -278,7 +279,7 @@ export default function ElectricLogo({
             1.1 + chaos * 1.4,
             Math.min(0.78, shimmerAlpha * 0.72),
             Math.floor(phase * 15) + i * 31,
-            colors.fg,
+            fgHex,
             0.85,
             false,
             5,
@@ -308,7 +309,7 @@ export default function ElectricLogo({
           1.35 + chaos * 1.8 + p.burst * 1.9,
           Math.min(0.92, coronaAlpha),
           Math.floor(phase * 13.0) + i * 29 + 7,
-          colors.fg,
+          fgHex,
           1.1,
           true,
           7,
@@ -330,15 +331,15 @@ export default function ElectricLogo({
         streamEndX,
         streamEndY,
       );
-      streamGrad.addColorStop(0, withAlpha(colors.fg, 0.78));
-      streamGrad.addColorStop(0.45, withAlpha(colors.brand, 0.52));
-      streamGrad.addColorStop(1, withAlpha(colors.accent, 0.16));
+      streamGrad.addColorStop(0, withAlpha(fgRgb, 0.78));
+      streamGrad.addColorStop(0.45, withAlpha(brandRgb, 0.52));
+      streamGrad.addColorStop(1, withAlpha(accentRgb, 0.16));
 
       ctx.beginPath();
       ctx.moveTo(streamStartX, streamStartY);
       ctx.quadraticCurveTo(ctrlX, ctrlY, streamEndX, streamEndY);
       ctx.strokeStyle = streamGrad;
-      ctx.shadowColor = colors.brand;
+      ctx.shadowColor = brandHex;
       ctx.shadowBlur = 5;
       ctx.lineWidth = 1.15 + energy * 0.35;
       ctx.lineCap = 'round';
@@ -348,7 +349,7 @@ export default function ElectricLogo({
       ctx.beginPath();
       ctx.moveTo(streamStartX, streamStartY - 1.2);
       ctx.quadraticCurveTo(ctrlX - 2, ctrlY - 2.4, streamEndX + 1.5, streamEndY - 1.5);
-      ctx.strokeStyle = withAlpha(colors.accent, 0.34);
+      ctx.strokeStyle = withAlpha(accentRgb, 0.34);
       ctx.shadowBlur = 3;
       ctx.lineWidth = 0.75;
       ctx.stroke();
@@ -372,8 +373,8 @@ export default function ElectricLogo({
         const fade = Math.sin(rawT * Math.PI);
         const size = (1.15 + (1 - easedT) * 0.75) * (0.85 + energy * 0.3);
         ctx.save();
-        ctx.fillStyle = i % 2 === 0 ? colors.highlight : colors.brand;
-        ctx.shadowColor = colors.brand;
+        ctx.fillStyle = i % 2 === 0 ? highlightHex : brandHex;
+        ctx.shadowColor = brandHex;
         ctx.shadowBlur = 5;
         ctx.globalAlpha = Math.min(0.95, fade * (0.72 + energy * 0.35));
         ctx.beginPath();
@@ -391,7 +392,7 @@ export default function ElectricLogo({
         0.55 + chaos * 0.75 + proximity * 0.85,
         Math.min(0.28, 0.09 + energy * 0.16),
         Math.floor(phase * 6.0) + 41,
-        colors.brand,
+        brandHex,
         0.85,
       );
 
@@ -410,7 +411,7 @@ export default function ElectricLogo({
           1.9 + p.burst * 2.5,
           Math.min(0.75, 0.28 + proximity * 0.52 + p.burst * 0.45),
           Math.floor(phase * 14),
-          colors.fg,
+          fgHex,
           1.15,
           true,
           9,
@@ -435,7 +436,7 @@ export default function ElectricLogo({
           1.3 + chaos * 1.2,
           0.35 * snapPulse,
           Math.floor(phase * 18) + 9,
-          colors.brand,
+          brandHex,
           0.95,
           true,
           6,
@@ -446,9 +447,9 @@ export default function ElectricLogo({
       const dotPulseAlpha = 0.3 + 0.18 * Math.sin(phase * 2.1) + p.burst * 0.35;
       const glowX = dotCx - 1.5;
       const grad = ctx.createRadialGradient(glowX, dotCy, 0.5, glowX, dotCy, 8.5 + p.burst * 4);
-      grad.addColorStop(0, withAlpha(colors.fg, Math.min(0.78, dotPulseAlpha)));
-      grad.addColorStop(0.55, withAlpha(colors.brand, dotPulseAlpha * 0.45));
-      grad.addColorStop(1, withAlpha(colors.brand, 0));
+      grad.addColorStop(0, withAlpha(fgRgb, Math.min(0.78, dotPulseAlpha)));
+      grad.addColorStop(0.55, withAlpha(brandRgb, dotPulseAlpha * 0.45));
+      grad.addColorStop(1, withAlpha(brandRgb, 0));
       ctx.globalAlpha = 1;
       ctx.fillStyle = grad;
       ctx.beginPath();

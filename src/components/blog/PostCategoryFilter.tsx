@@ -1,6 +1,7 @@
 import type { KeyboardEvent } from 'react';
 
 import { useLayoutEffect, useRef } from 'react';
+import { accentHex, brandHex } from 'virtual:site-colors';
 
 import GooeyNav from '@/components/reactbits/GooeyNav';
 
@@ -14,9 +15,6 @@ interface Props {
 export default function PostCategoryFilter({ categories, value, onChange, reducedMotion }: Props) {
   const group = useRef<HTMLDivElement>(null);
   const activeIndex = categories.indexOf(value);
-  const theme = getComputedStyle(document.documentElement);
-  const brand = theme.getPropertyValue('--site-brand').trim();
-  const accent = theme.getPropertyValue('--site-accent').trim();
 
   useLayoutEffect(() => {
     // GooeyNav exposes page navigation by default. These buttons filter one list in place.
@@ -64,8 +62,8 @@ export default function PostCategoryFilter({ categories, value, onChange, reduce
         items={categories.map((label) => ({ label }))}
         activeIndex={activeIndex}
         onChange={(index) => onChange(categories[index])}
-        color={brand}
-        colors={[brand, accent]}
+        color={brandHex}
+        colors={[brandHex, accentHex]}
         activeTextColor="var(--site-brand-foreground)"
         frame={false}
         hoverEffect={!reducedMotion}

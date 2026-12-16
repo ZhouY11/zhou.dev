@@ -1,31 +1,35 @@
 /* Fixed dark theme. Shared UI color and typography values live only here.
- * Keep leaf colors as six-digit sRGB hex for the Canvas and build-time OG bridges.
+ * Keep solid colors in sRGB-gamut OKLCH. See docs/project/color-system.md.
  */
 :root {
   /* Deep-space surface hierarchy */
-  --site-bg: #030308;
-  --site-bg-elevated: #090a14;
-  --site-bg-muted: #111328;
+  --site-bg: oklch(10.1726% 0.017274 282.895);
+  --site-bg-elevated: oklch(14.9305% 0.02159 278.908);
+  --site-bg-muted: oklch(19.7092% 0.042031 277.686);
 
-  /* Reading hierarchy, consolidated from the homepage palette */
-  --site-fg: #f6f4ff;
-  --site-fg-secondary: #d3cee8;
-  --site-fg-muted: #b9b5cf;
-  --site-fg-subtle: #9c97b5;
-  --site-fg-inverse: #05050a;
+  /* Cool neutral reading hierarchy. Glass needs extra contrast over nebulae. */
+  --site-fg: oklch(97.1843% 0.014728 294.473);
+  --site-fg-secondary: oklch(86.3% 0.016 270);
+  --site-fg-muted: oklch(78.5% 0.017 270);
+  --site-fg-subtle: oklch(69.1% 0.021 270);
+  --site-fg-on-glass: oklch(74% 0.021 270);
+  --site-fg-inverse: oklch(11.8398% 0.013688 284.115);
 
-  --site-brand: #c4b5fd;
+  /* Iris Blue for display and fills, lighter ink for small text and focus. */
+  --site-brand: oklch(70% 0.164 286);
+  --site-brand-text: oklch(78% 0.11 286);
   --site-brand-foreground: var(--site-fg-inverse);
-  --site-brand-soft: color-mix(in srgb, var(--site-brand) 10%, transparent);
-  --site-accent: #9fb8ff;
-  --site-highlight: #ffffff;
-  --site-shadow: #000000;
-  --site-destructive: #fca5a5;
+  --site-brand-soft: color-mix(in srgb, var(--site-brand) 12%, transparent);
+  --site-accent: oklch(79% 0.106 252);
+  --site-hero-violet: oklch(73% 0.165 300);
+  --site-highlight: oklch(100% 0 0);
+  --site-shadow: oklch(0% 0 0);
+  --site-destructive: oklch(80.769% 0.103486 19.571);
 
   --site-border: color-mix(in srgb, var(--site-fg) 12%, transparent);
   --site-border-strong: color-mix(in srgb, var(--site-fg) 24%, transparent);
   --site-input: color-mix(in srgb, var(--site-fg) 15%, transparent);
-  --site-ring: var(--site-brand);
+  --site-ring: var(--site-brand-text);
 
   /* Preserve the original Inter and system monospace typography. */
   --site-font-sans: 'Inter Variable', sans-serif;

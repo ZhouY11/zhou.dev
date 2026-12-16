@@ -1,11 +1,10 @@
 import { ArrowDown } from 'lucide-react';
+import { brandHex } from 'virtual:site-colors';
 
 import StarBorder from '@/components/reactbits/StarBorder';
 import SiteMagnet from '@/components/shared/SiteMagnet';
 
 export default function OrbitEnterButton() {
-  const theme = typeof document === 'undefined' ? null : getComputedStyle(document.documentElement);
-
   const handleEnterOrbit = () => {
     const target = document.getElementById('works');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,10 +18,10 @@ export default function OrbitEnterButton() {
         as="a"
         href="#works"
         className="orbit-enter group"
-        color={theme?.getPropertyValue('--site-brand').trim()}
+        color={brandHex}
         backgroundColor="var(--site-bg-elevated)"
         textColor="var(--site-fg)"
-        borderColor="color-mix(in srgb, var(--site-brand) 10%, transparent)"
+        borderColor="var(--site-brand-soft)"
         radius={999}
         duration={6}
         trailLength={0.32}
@@ -42,7 +41,7 @@ export default function OrbitEnterButton() {
           fill="none"
           stroke="currentColor"
           strokeWidth="1.5"
-          className="size-7 -rotate-20 text-brand motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:rotate-0"
+          className="size-7 -rotate-20 text-brand-text motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:rotate-0"
         >
           <ellipse cx="16" cy="16" rx="15" ry="4" opacity="0.6" />
           <circle cx="16" cy="16" r="8.5" fill="var(--site-bg)" />
@@ -53,7 +52,7 @@ export default function OrbitEnterButton() {
           aria-hidden="true"
           size={17}
           strokeWidth={1.75}
-          className="ml-1 text-brand motion-safe:transition-transform motion-safe:group-hover:translate-y-0.5"
+          className="ml-1 text-brand-text motion-safe:transition-transform motion-safe:group-hover:translate-y-0.5"
         />
       </StarBorder>
     </SiteMagnet>

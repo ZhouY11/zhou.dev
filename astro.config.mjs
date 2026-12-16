@@ -6,6 +6,8 @@ import { defineConfig } from 'astro/config';
 import { env } from 'node:process';
 import { visualizer } from 'rollup-plugin-visualizer';
 
+import { siteColors } from './scripts/colors/vite-plugin.ts';
+
 const deployPlatform = env.DEPLOY_PLATFORM ?? 'local';
 
 const site = env.SITE_URL ?? 'https://zhoudev.com';
@@ -42,6 +44,7 @@ export default defineConfig({
     },
     plugins: [
       tailwindcss(),
+      siteColors(),
       analyze && {
         ...visualizer({
           filename: '.astro/stats.html',

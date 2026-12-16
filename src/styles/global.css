@@ -20,8 +20,11 @@
   --color-fg-secondary: var(--site-fg-secondary);
   --color-fg-muted: var(--site-fg-muted);
   --color-fg-subtle: var(--site-fg-subtle);
+  --color-fg-on-glass: var(--site-fg-on-glass);
   --color-fg-inverse: var(--site-fg-inverse);
   --color-brand: var(--site-brand);
+  --color-brand-text: var(--site-brand-text);
+  --color-brand-foreground: var(--site-brand-foreground);
   --color-brand-soft: var(--site-brand-soft);
   --color-accent: var(--site-accent);
   --color-highlight: var(--site-highlight);
@@ -112,7 +115,7 @@ h3 {
   --tw-prose-body: var(--site-fg-secondary);
   --tw-prose-headings: var(--site-fg);
   --tw-prose-lead: var(--site-fg-muted);
-  --tw-prose-links: var(--site-brand);
+  --tw-prose-links: var(--site-brand-text);
   --tw-prose-bold: var(--site-fg);
   --tw-prose-counters: var(--site-fg-subtle);
   --tw-prose-bullets: var(--site-brand);

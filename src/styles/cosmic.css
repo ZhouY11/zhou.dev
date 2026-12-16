@@ -116,8 +116,8 @@
     ),
     radial-gradient(
       ellipse 68% 48% at 78% 18%,
-      color-mix(in srgb, var(--site-brand) 20%, transparent) 0%,
-      color-mix(in srgb, var(--site-brand) 9%, transparent) 42%,
+      color-mix(in srgb, var(--site-accent) 20%, transparent) 0%,
+      color-mix(in srgb, var(--site-accent) 9%, transparent) 42%,
       transparent 74%
     ),
     radial-gradient(
@@ -128,8 +128,8 @@
     ),
     radial-gradient(
       ellipse 52% 38% at 48% 36%,
-      color-mix(in srgb, var(--site-brand) 8%, transparent) 0%,
-      color-mix(in srgb, var(--site-brand) 3%, transparent) 50%,
+      color-mix(in srgb, var(--site-accent) 8%, transparent) 0%,
+      color-mix(in srgb, var(--site-accent) 3%, transparent) 50%,
       transparent 78%
     ),
     linear-gradient(
@@ -296,7 +296,7 @@ body:has(.home-reading) footer a {
 }
 
 .post-excerpt-link:is(:hover, :focus-visible) {
-  background-color: color-mix(in srgb, var(--site-brand) 5%, transparent);
+  background-color: color-mix(in srgb, var(--site-brand) 3%, transparent);
 }
 
 .post-excerpt-link:focus-visible {
@@ -576,6 +576,23 @@ dialog[data-native-cursor][open] :is(button:not(:disabled), a) {
 
 .hero-title-line {
   display: block;
+}
+
+@media screen and (forced-colors: none) {
+  @supports (background-clip: text) {
+    .hero-title-gradient {
+      width: fit-content;
+      background-image: linear-gradient(
+        105deg,
+        var(--site-accent),
+        var(--site-brand) 54%,
+        var(--site-hero-violet)
+      );
+      background-clip: text;
+      color: transparent;
+      text-shadow: none;
+    }
+  }
 }
 
 .hero-lead-bio {

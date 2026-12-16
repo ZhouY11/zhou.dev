@@ -21,7 +21,7 @@ const { posts } = Astro.props;
         {posts.map((post) => (
           <article class="rounded-2xl border border-border bg-bg-elevated p-5">
             <h3 class="text-base leading-6 font-medium text-fg">
-              <a href={post.href} class="rounded-md focus-ring hover:text-brand">
+              <a href={post.href} class="rounded-md focus-ring hover:text-brand-text">
                 {post.title}
               </a>
             </h3>
