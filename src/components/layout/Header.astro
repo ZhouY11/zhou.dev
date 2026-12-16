@@ -8,32 +8,53 @@ import BrandLogoIsland from '../brand/BrandLogoIsland.astro';
 
 import '@/styles/navigation.css';
 
+interface HeaderNavItem {
+  label: string;
+  href: string;
+  sectionId?: string;
+  ariaCurrent?: 'page' | 'location';
+}
+
 const pathname = Astro.url.pathname;
 const isHome = pathname === '/';
 
-const nav = siteConfig.nav.map((item) => ({
-  ...item,
-  active: pathname === item.href || (item.href !== '/' && pathname.startsWith(`${item.href}/`)),
-}));
+const nav: HeaderNavItem[] = isHome
+  ? siteConfig.homeNav.map((item) => ({
+      ...item,
+      ariaCurrent: item.sectionId === 'hero' ? 'location' : undefined,
+    }))
+  : siteConfig.nav.map((item) => ({
+      ...item,
+      ariaCurrent:
+        pathname === item.href || (item.href !== '/' && pathname.startsWith(`${item.href}/`))
+          ? 'page'
+          : undefined,
+    }));
 ---
 
 <header
-  class="site-header-root pointer-events-none fixed inset-x-0 z-40"
+  class="site-header-root"
   data-site-header
-  data-scrolled="false"
+  data-header-variant={isHome ? 'home' : 'page'}
+  data-scrolled={isHome ? 'false' : undefined}
   data-interactive-ui="true"
 >
-  <div class="site-header-bar pointer-events-auto">
-    <div class="site-nav-glass site-header-glass-surface" aria-hidden="true"></div>
+  <div class:list={['site-header-bar', isHome && 'pointer-events-auto']}>
+    {isHome && <div class="site-nav-glass site-header-glass-surface" aria-hidden="true" />}
 
     <div class="site-header-brand">
-      <BrandLogoIsland />
+      <BrandLogoIsland animated={isHome} isHome={isHome} />
     </div>
 
     <nav aria-label="主导航" class="site-header-links">
       {
         nav.map((item) => (
-          <a href={item.href} aria-current={item.active ? 'page' : undefined} class="site-nav-link">
+          <a
+            href={item.href}
+            aria-current={item.ariaCurrent}
+            data-home-section={item.sectionId}
+            class="site-nav-link"
+          >
             {item.label}
             <span class="site-nav-star" aria-hidden="true" />
           </a>
@@ -55,7 +76,8 @@ const nav = siteConfig.nav.map((item) => ({
             nav.map((item) => (
               <a
                 href={item.href}
-                aria-current={item.active ? 'page' : undefined}
+                aria-current={item.ariaCurrent}
+                data-home-section={item.sectionId}
                 class="site-nav-link"
               >
                 {item.label}
@@ -71,6 +93,7 @@ const nav = siteConfig.nav.map((item) => ({
 
 <script>
   const HEADER_SCROLL_GLASS_THRESHOLD = 24;
+  const HOME_TOP_ACTIVE_THRESHOLD = 16;
 
   let headerAbortController: AbortController | null = null;
 
@@ -82,14 +105,92 @@ const nav = siteConfig.nav.map((item) => ({
     const header = document.querySelector<HTMLElement>('[data-site-header]');
     const mobileNav = document.querySelector<HTMLDetailsElement>('[data-mobile-nav]');
 
-    if (header) {
+    if (header && header.dataset.headerVariant === 'home') {
+      const homeSections = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          'main > section[id], main .home-reading > section[id]',
+        ),
+      );
+      const sectionNavLinks = Array.from(
+        header.querySelectorAll<HTMLAnchorElement>('nav a[data-home-section]'),
+      );
+
       const syncScrollState = () => {
         const scrolled = String(window.scrollY > HEADER_SCROLL_GLASS_THRESHOLD);
         if (header.dataset.scrolled !== scrolled) header.dataset.scrolled = scrolled;
+
+        let activeId = 'hero';
+        const atPageBottom =
+          homeSections.length > 0 &&
+          window.scrollY > HOME_TOP_ACTIVE_THRESHOLD &&
+          window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8;
+
+        if (atPageBottom) {
+          activeId = homeSections[homeSections.length - 1].id;
+        } else if (window.scrollY > HOME_TOP_ACTIVE_THRESHOLD) {
+          const probeY = Math.min(window.innerHeight * 0.32, 240);
+          for (const section of homeSections) {
+            if (section.getBoundingClientRect().top <= probeY) {
+              activeId = section.id;
+            }
+          }
+        }
+
+        for (const link of sectionNavLinks) {
+          if (link.dataset.homeSection === activeId) {
+            if (link.getAttribute('aria-current') !== 'location') {
+              link.setAttribute('aria-current', 'location');
+            }
+          } else if (link.hasAttribute('aria-current')) {
+            link.removeAttribute('aria-current');
+          }
+        }
       };
 
       syncScrollState();
       window.addEventListener('scroll', syncScrollState, { passive: true, signal });
+      window.addEventListener('resize', syncScrollState, { passive: true, signal });
+
+      header.addEventListener(
+        'click',
+        (event) => {
+          if (
+            event.defaultPrevented ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+          ) {
+            return;
+          }
+
+          const targetEl = event.target instanceof Element ? event.target : null;
+          const link = targetEl?.closest<HTMLAnchorElement>('a[data-home-section]');
+          const sectionId = link?.dataset.homeSection;
+          if (!sectionId) return;
+
+          const section = document.getElementById(sectionId);
+          if (!section) return;
+
+          event.preventDefault();
+          if (mobileNav?.open) mobileNav.open = false;
+
+          const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const behavior: ScrollBehavior = reduce ? 'instant' : 'smooth';
+
+          if (sectionId === 'hero') {
+            window.dispatchEvent(new CustomEvent('blackhole:return-to-origin'));
+            section.focus({ preventScroll: true });
+            window.scrollTo({ top: 0, behavior });
+            return;
+          }
+
+          section.focus({ preventScroll: true });
+          section.scrollIntoView({ behavior, block: 'start' });
+        },
+        { signal },
+      );
     }
 
     if (mobileNav) {

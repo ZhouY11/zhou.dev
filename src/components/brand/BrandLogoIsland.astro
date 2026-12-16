@@ -1,5 +1,26 @@
 ---
-import BrandLogo from './BrandLogo';
+import BrandLogo, { ZhouBrandMark } from './BrandLogo';
+
+interface Props {
+  animated?: boolean;
+  compact?: boolean;
+  isHome?: boolean;
+}
+
+const { animated = true, compact = false, isHome = false } = Astro.props;
+const effectsEnabled = animated && !compact;
 ---
 
-<BrandLogo client:load />
+{
+  effectsEnabled ? (
+    <BrandLogo client:load isHome={isHome} />
+  ) : (
+    <a
+      href="/"
+      aria-label="zhou. 首页"
+      class="inline-flex shrink-0 items-center py-1 whitespace-nowrap transition-opacity hover:opacity-95"
+    >
+      <ZhouBrandMark compact={compact} animated={false} />
+    </a>
+  )
+}

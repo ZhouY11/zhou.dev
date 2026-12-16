@@ -1,7 +1,20 @@
 .site-header-root {
-  top: calc(env(safe-area-inset-top, 0px) + clamp(0.75rem, 1.4vw, 1rem));
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
+}
+
+.site-header-root[data-header-variant='home'] {
+  position: fixed;
+  inset-inline: 0;
+  top: calc(env(safe-area-inset-top, 0px) + clamp(0.75rem, 1.4vw, 1rem));
+  z-index: 40;
+  pointer-events: none;
+}
+
+.site-header-root[data-header-variant='page'] {
+  position: relative;
+  z-index: 40;
+  padding-top: calc(env(safe-area-inset-top, 0px) + clamp(0.75rem, 1.4vw, 1rem));
 }
 
 .site-header-bar {
@@ -57,6 +70,8 @@
 }
 
 .site-header-brand {
+  display: flex;
+  align-items: center;
   justify-self: start;
 }
 
@@ -90,7 +105,7 @@
     text-shadow 240ms var(--site-ease-material);
 }
 
-.site-nav-link:is([aria-current='page'], :focus-visible) {
+.site-nav-link:is([aria-current='page'], [aria-current='location'], :focus-visible) {
   --star-opacity: 1;
   --star-scale: 1;
   --star-play-state: running;
@@ -274,6 +289,14 @@
 
   .site-mobile-nav {
     display: none;
+  }
+}
+
+/* Keep header width and nav font scale identical across homepage and reading pages on large displays. */
+@media (min-width: 96rem) and (min-height: 56rem) {
+  .site-header-root {
+    --container-6xl: clamp(72rem, 66vw, 88rem);
+    --text-sm: clamp(0.875rem, 0.8vw, 1rem);
   }
 }
 

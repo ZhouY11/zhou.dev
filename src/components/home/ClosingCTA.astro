@@ -1,23 +1,26 @@
 ---
+import { ArrowUpRight } from 'lucide-react';
+
 import BlurHeading from '../shared/BlurHeading';
 import DecodeLabel from '../shared/DecodeLabel';
 import ReturnToOriginButton from './ReturnToOriginButton';
 ---
 
 <section
-  id="horizon"
-  aria-labelledby="horizon-heading"
-  class="relative z-10 pt-24 pb-16 sm:pt-32 sm:pb-24"
+  id="about"
+  tabindex="-1"
+  aria-labelledby="about-heading"
+  class="relative z-10 pt-24 pb-16 focus:outline-none sm:pt-32 sm:pb-24"
   data-interactive-ui="true"
 >
   <div class="mx-auto max-w-5xl px-5 sm:px-8">
-    <div class="mx-auto mb-14 max-w-3xl text-center">
+    <div class="mx-auto mb-12 max-w-3xl text-center">
       <p class="font-mono-tabular mb-5 text-xs text-fg-muted">
         <DecodeLabel client:visible={{ rootMargin: '300px' }} text="Keep building" />
       </p>
       <BlurHeading
         client:visible={{ rootMargin: '300px' }}
-        id="horizon-heading"
+        id="about-heading"
         text="持续构建，也持续记录。"
         className="mb-5 font-heading text-2xl leading-snug font-semibold tracking-tight text-fg drop-shadow-[0_2px_18px_color-mix(in_srgb,_var(--site-bg)_85%,_transparent)] sm:text-4xl md:text-[2.75rem]"
       />
@@ -26,6 +29,18 @@ import ReturnToOriginButton from './ReturnToOriginButton';
       >
         与其追逐每一个新技术，我更关注技术背后的问题、设计取舍，以及它最终是否真正改善产品和开发体验。继续记录真实问题，也继续构建值得长期维护的东西。
       </p>
+      <div class="mt-5 flex justify-center">
+        <a
+          href="/about"
+          class="group inline-flex min-h-11 items-center gap-1.5 text-sm text-fg-secondary transition-colors hover:text-fg"
+        >
+          <span class="font-mono-tabular">了解更多关于我</span>
+          <ArrowUpRight
+            className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+            aria-hidden="true"
+          />
+        </a>
+      </div>
     </div>
 
     <div class="flex justify-center">

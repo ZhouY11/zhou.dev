@@ -1,5 +1,6 @@
 import type { BlogSeriesId } from '@/config/blog-series';
 import type { PostSummary } from '@/types/blog';
+import type { FeaturedList } from '@/types/collection';
 
 import { getCollection } from 'astro:content';
 
@@ -36,13 +37,16 @@ export async function getPublishedPosts() {
   return posts.sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
 }
 
-export async function getFeaturedPosts(limit = 3): Promise<PostSummary[]> {
+export async function getFeaturedPosts(limit = 3): Promise<FeaturedList<PostSummary>> {
   const posts = await getPublishedPosts();
 
-  return posts
-    .filter(({ data }) => data.featured)
-    .slice(0, limit)
-    .map(toPostSummary);
+  return {
+    data: posts
+      .filter(({ data }) => data.featured)
+      .slice(0, limit)
+      .map(toPostSummary),
+    total: posts.length,
+  };
 }
 
 export async function getBlogTags() {

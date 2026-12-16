@@ -1,20 +1,38 @@
 ---
 import type { PostSummary } from '@/types/blog';
 
+import { ArrowUpRight } from 'lucide-react';
+
 import PostExcerpt from '../blog/PostExcerpt';
 
 interface Props {
   posts: PostSummary[];
+  totalCount?: number;
 }
 
-const { posts } = Astro.props;
+const { posts, totalCount = posts.length } = Astro.props;
+const archiveLabel = totalCount > 0 ? `全部 ${totalCount} 篇文章归档` : '浏览全部文章';
 ---
 
 <section
   id="posts"
+  tabindex="-1"
   aria-labelledby="posts-heading"
-  class="relative z-10 pt-20 pb-8 sm:pb-20 lg:py-24"
+  class="relative z-10 pt-20 pb-8 focus:outline-none sm:pb-20 lg:py-24"
   data-interactive-ui="true"
 >
   <PostExcerpt client:visible={{ rootMargin: '300px' }} posts={posts} />
+
+  <div class="mx-auto mt-6 flex max-w-6xl justify-end px-5 sm:mt-8 sm:px-8">
+    <a
+      href="/blog"
+      class="group inline-flex min-h-11 items-center gap-1.5 text-sm text-fg-secondary transition-colors hover:text-fg"
+    >
+      <span class="font-mono-tabular">{archiveLabel}</span>
+      <ArrowUpRight
+        className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+        aria-hidden="true"
+      />
+    </a>
+  </div>
 </section>

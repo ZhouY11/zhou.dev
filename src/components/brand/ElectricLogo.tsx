@@ -15,6 +15,8 @@ function withAlpha([r, g, b]: readonly [number, number, number], alpha: number) 
 
 interface ElectricLogoProps {
   compact?: boolean;
+  /** Enable live canvas plasma arcs and SVG accretion shimmer */
+  animated?: boolean;
   /** Animation speed multiplier (lower = calmer & more restrained) */
   speed?: number;
   /** Subtle ambient pulse intensity [0..1] */
@@ -36,6 +38,7 @@ interface ElectricLogoProps {
  */
 export default function ElectricLogo({
   compact = false,
+  animated = true,
   speed = 0.42,
   pulse = 0.3,
   interactive = true,
@@ -43,6 +46,7 @@ export default function ElectricLogo({
   cursorRadius = 72,
   chaos = 0.26,
 }: ElectricLogoProps) {
+  const effectsEnabled = animated && !compact;
   const filterId = useId().replace(/:/g, '');
   const wrapperRef = useRef<HTMLSpanElement | null>(null);
   const holeRef = useRef<SVGSVGElement | null>(null);
@@ -59,7 +63,7 @@ export default function ElectricLogo({
   useEffect(() => {
     const canvas = canvasRef.current;
     const wrapper = wrapperRef.current;
-    if (!canvas || !wrapper || compact) return;
+    if (!canvas || !wrapper || !effectsEnabled) return;
 
     const prefersReduced =
       typeof window !== 'undefined' &&
@@ -482,10 +486,10 @@ export default function ElectricLogo({
       document.removeEventListener('visibilitychange', onVisibilityChange);
       ro.disconnect();
     };
-  }, [compact, speed, pulse, interactive, cursorIntensity, cursorRadius, chaos]);
+  }, [effectsEnabled, speed, pulse, interactive, cursorIntensity, cursorRadius, chaos]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLSpanElement>) => {
-    if (!interactive || compact) return;
+    if (!interactive || !effectsEnabled) return;
     const rect = e.currentTarget.getBoundingClientRect();
     pointerRef.current.x = e.clientX - rect.left;
     pointerRef.current.y = e.clientY - rect.top;
@@ -498,7 +502,7 @@ export default function ElectricLogo({
   };
 
   const handleClick = () => {
-    if (compact) return;
+    if (!effectsEnabled) return;
     pointerRef.current.burst = 1;
   };
 
@@ -519,7 +523,7 @@ export default function ElectricLogo({
       }}
     >
       {/* SVG turbulence filter for live electromagnetic accretion ring shimmer */}
-      {!compact && (
+      {effectsEnabled && (
         <svg className="absolute h-0 w-0 overflow-hidden" aria-hidden="true">
           <defs>
             <filter id={`electric-${filterId}`} x="-40%" y="-40%" width="180%" height="180%">
@@ -550,7 +554,7 @@ export default function ElectricLogo({
       )}
 
       {/* Electric plasma arcs around `o` + gravitational tidal capture stream from planet `.` */}
-      {!compact && (
+      {effectsEnabled && (
         <canvas
           ref={canvasRef}
           aria-hidden="true"
@@ -619,7 +623,7 @@ export default function ElectricLogo({
               strokeOpacity="0.48"
               strokeWidth="1.3"
               strokeLinecap="round"
-              filter={!compact ? `url(#electric-${filterId})` : undefined}
+              filter={effectsEnabled ? `url(#electric-${filterId})` : undefined}
             />
 
             {/* Event horizon void core */}
@@ -640,7 +644,7 @@ export default function ElectricLogo({
               stroke={`url(#bh-disk-${filterId})`}
               strokeWidth="1.7"
               strokeLinecap="round"
-              filter={!compact ? `url(#electric-${filterId})` : undefined}
+              filter={effectsEnabled ? `url(#electric-${filterId})` : undefined}
             />
           </svg>
         </span>

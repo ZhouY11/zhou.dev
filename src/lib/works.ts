@@ -1,3 +1,4 @@
+import type { FeaturedList } from '@/types/collection';
 import type { WorkSummary } from '@/types/work';
 
 import { getCollection } from 'astro:content';
@@ -36,11 +37,14 @@ export async function getWorkSummaries(): Promise<WorkSummary[]> {
   return works.map(toWorkSummary);
 }
 
-export async function getFeaturedWorks(limit = 3): Promise<WorkSummary[]> {
+export async function getFeaturedWorks(limit = 3): Promise<FeaturedList<WorkSummary>> {
   const works = await getPublishedWorks();
 
-  return works
-    .filter(({ data }) => data.featured)
-    .slice(0, limit)
-    .map(toWorkSummary);
+  return {
+    data: works
+      .filter(({ data }) => data.featured)
+      .slice(0, limit)
+      .map(toWorkSummary),
+    total: works.length,
+  };
 }

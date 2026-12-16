@@ -10,18 +10,20 @@ import { getFeaturedPosts } from '@/lib/blog';
 import { getFeaturedProjects } from '@/lib/projects';
 import { getFeaturedWorks } from '@/lib/works';
 
-const featuredPosts = await getFeaturedPosts(3);
-const featuredWorks = await getFeaturedWorks(3);
-const featuredProjects = await getFeaturedProjects(3);
+const [featuredPosts, featuredWorks, featuredProjects] = await Promise.all([
+  getFeaturedPosts(3),
+  getFeaturedWorks(3),
+  getFeaturedProjects(3),
+]);
 ---
 
 <BaseLayout>
   <BlackHoleStage slot="backdrop" client:load mode="full" />
   <Hero />
   <div class="home-reading">
-    <SelectedWorks works={featuredWorks} />
-    <SelectedProjects projects={featuredProjects} />
-    <SelectedWriting posts={featuredPosts} />
+    <SelectedWorks works={featuredWorks.data} />
+    <SelectedProjects projects={featuredProjects.data} totalCount={featuredProjects.total} />
+    <SelectedWriting posts={featuredPosts.data} totalCount={featuredPosts.total} />
     <ClosingCTA />
   </div>
 </BaseLayout>

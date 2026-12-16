@@ -10,9 +10,10 @@ import GlassCard from '@/components/shared/GlassCard';
 
 interface Props {
   projects: ProjectSummary[];
+  totalCount?: number;
 }
 
-export default function ProjectShowcase({ projects }: Props) {
+export default function ProjectShowcase({ projects, totalCount = projects.length }: Props) {
   const [activeId, setActiveId] = useState(projects[0]?.id ?? '');
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const prefersReduced = useReducedMotion();
@@ -48,7 +49,7 @@ export default function ProjectShowcase({ projects }: Props) {
           href="/projects"
           className="group inline-flex shrink-0 items-center gap-1.5 self-start text-sm text-fg-secondary transition-colors hover:text-fg md:self-end"
         >
-          <span className="font-mono-tabular">全部 {projects.length} 项实践索引</span>
+          <span className="font-mono-tabular">全部 {totalCount} 项实践索引</span>
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </a>
       </div>

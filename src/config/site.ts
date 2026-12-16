@@ -1,3 +1,9 @@
+export interface SiteNavItem {
+  label: string;
+  href: string;
+  sectionId?: string;
+}
+
 export const siteConfig = {
   name: 'Zhou',
 
@@ -30,7 +36,30 @@ export const siteConfig = {
       label: '关于',
       href: '/about',
     },
-  ],
+  ] satisfies readonly SiteNavItem[],
+
+  homeNav: [
+    {
+      label: '首页',
+      href: '#hero',
+      sectionId: 'hero',
+    },
+    {
+      label: '项目',
+      href: '#projects',
+      sectionId: 'projects',
+    },
+    {
+      label: '博客',
+      href: '#posts',
+      sectionId: 'posts',
+    },
+    {
+      label: '关于',
+      href: '#about',
+      sectionId: 'about',
+    },
+  ] satisfies readonly SiteNavItem[],
 
   links: {
     website: 'https://zhoudev.com/',
