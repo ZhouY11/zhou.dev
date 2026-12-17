@@ -1,5 +1,9 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro';
+import { ArrowUpRight } from 'lucide-react';
+
+import PageHeader from '@/components/layout/PageHeader.astro';
+import PageSection from '@/components/layout/PageSection.astro';
+import PageLayout from '@/layouts/PageLayout.astro';
 
 const principles = [
   {
@@ -31,167 +35,119 @@ const focuses = [
 ];
 ---
 
-<BaseLayout
+<PageLayout
   title="关于"
   description="关于 Zhou，一名前端工程师，以及我对前端架构、工程化、性能优化和 AI Agent 的持续探索。"
 >
-  <div class="mx-auto max-w-4xl px-6 pt-12 pb-24 sm:pt-16">
-    <!-- Intro -->
-    <section aria-labelledby="about-title">
-      <p class="text-sm font-medium tracking-[0.18em] text-fg-subtle uppercase">About</p>
+  <PageHeader
+    eyebrow="About"
+    meta="Frontend Engineer · AI Builder"
+    title="我喜欢把复杂的问题，"
+    titleMuted="拆成可以长期维护的系统。"
+    description="你好，我是 Zhou，一名前端工程师。长期围绕平台架构、微前端、工程化与性能优化展开工作，近期也在持续探索 AI Agent 的工程实践。"
+    headingId="about-title"
+  />
 
-      <h1
-        id="about-title"
-        class="mt-6 max-w-4xl text-4xl leading-[1.08] font-semibold tracking-[-0.035em] text-fg sm:text-5xl lg:text-7xl"
+  <PageSection
+    eyebrow="Background"
+    title="关于我"
+    subtitle="持续关注系统的清晰度、稳定性与可演进性。"
+    headingId="background-title"
+  >
+    <div class="max-w-2xl space-y-5 text-[0.9375rem] leading-[1.85] text-fg-secondary sm:text-base">
+      <p>
+        我的工作长期围绕复杂前端系统展开，包括平台架构、微前端、工程化、构建体系与性能优化。相比单纯完成页面，我更感兴趣的是：当业务规模持续增长以后，系统应该如何保持清晰、稳定和可演进。
+      </p>
+
+      <p>
+        最近，我也在持续学习 AI Agent
+        的工程实践，希望把过去积累的前端工程能力延伸到新的应用开发范式中。
+      </p>
+    </div>
+
+    <div class="mt-7 flex flex-wrap items-center gap-2 border-t border-border pt-6">
+      <span
+        class="font-mono-tabular mr-1 text-[0.6875rem] tracking-[0.14em] text-fg-subtle uppercase"
       >
-        我喜欢把复杂的问题，
-        <span class="text-fg-muted"> 拆成可以长期维护的系统。 </span>
-      </h1>
-
-      <div
-        class="mt-10 grid gap-6 text-base leading-8 text-fg-muted sm:text-lg lg:grid-cols-[1.35fr_0.65fr] lg:gap-16"
-      >
-        <div class="max-w-2xl space-y-5">
-          <p>你好，我是 Zhou，一名前端工程师。</p>
-
-          <p>
-            我的工作长期围绕复杂前端系统展开，包括平台架构、微前端、
-            工程化、构建体系与性能优化。相比单纯完成页面，我更感兴趣的是：
-            当业务规模持续增长以后，系统应该如何保持清晰、稳定和可演进。
-          </p>
-
-          <p>
-            最近，我也在持续学习 AI Agent
-            的工程实践，希望把过去积累的前端工程能力延伸到新的应用开发范式中。
-          </p>
-        </div>
-
-        <aside class="border-t border-border pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
-          <p class="text-xs font-medium tracking-[0.16em] text-fg-subtle uppercase">
-            Currently exploring
-          </p>
-
-          <ul class="mt-5 flex flex-wrap gap-2">
-            {
-              focuses.map((focus) => (
-                <li class="rounded-full border border-border bg-bg-elevated px-3 py-1.5 text-xs text-fg-muted">
-                  {focus}
-                </li>
-              ))
-            }
-          </ul>
-        </aside>
-      </div>
-    </section>
-
-    <!-- Engineering principles -->
-    <section
-      class="mt-28 border-t border-border pt-16 sm:mt-32 sm:pt-20"
-      aria-labelledby="engineering-title"
-    >
-      <p class="text-sm font-medium tracking-[0.18em] text-fg-subtle uppercase">Engineering</p>
-
-      <h2
-        id="engineering-title"
-        class="mt-5 max-w-3xl text-3xl font-semibold tracking-tight text-fg sm:text-4xl"
-      >
-        我更关注技术决策背后的理由。
-      </h2>
-
-      <div class="mt-12 grid gap-8 lg:grid-cols-3 lg:gap-10">
+        Exploring
+      </span>
+      <ul class="flex flex-wrap gap-2" aria-label="当前关注方向">
         {
-          principles.map((principle) => (
-            <article class="border-t border-border pt-6">
-              <span class="text-xs text-fg-subtle">{principle.number}</span>
-
-              <h3 class="mt-5 text-lg font-medium text-fg">{principle.title}</h3>
-
-              <p class="mt-3 text-sm leading-7 text-fg-muted">{principle.description}</p>
-            </article>
+          focuses.map((focus) => (
+            <li class="rounded-full border border-border bg-bg-elevated/45 px-3 py-1 text-xs text-fg-muted">
+              {focus}
+            </li>
           ))
         }
-      </div>
-    </section>
+      </ul>
+    </div>
+  </PageSection>
 
-    <!-- Experience -->
-    <section
-      class="mt-28 border-t border-border pt-16 sm:mt-32 sm:pt-20"
-      aria-labelledby="experience-title"
-    >
-      <div class="grid gap-10 lg:grid-cols-[0.65fr_1.35fr] lg:gap-20">
-        <div>
-          <p class="text-sm font-medium tracking-[0.18em] text-fg-subtle uppercase">Experience</p>
+  <PageSection
+    eyebrow="Engineering"
+    title="工程原则"
+    subtitle="我更关注技术决策背后的理由。"
+    headingId="engineering-title"
+  >
+    <div class="grid gap-4 md:grid-cols-3">
+      {
+        principles.map((principle) => (
+          <article class="rounded-panel border border-border bg-bg-elevated/45 p-5 sm:p-6">
+            <span class="font-mono-tabular text-xs text-brand-text">{principle.number}</span>
 
-          <h2
-            id="experience-title"
-            class="mt-5 text-3xl font-semibold tracking-tight text-fg sm:text-4xl"
-          >
-            从业务开发，到系统设计。
-          </h2>
-        </div>
+            <h3 class="mt-4 font-heading text-base leading-snug font-semibold text-fg">
+              {principle.title}
+            </h3>
 
-        <div class="space-y-6 text-base leading-8 text-fg-muted">
-          <p>
-            多年的前端开发经历让我逐渐从关注单个页面，
-            转向关注应用之间的边界、团队协作方式以及系统长期演进的问题。
-          </p>
+            <p class="mt-2.5 text-sm leading-7 text-fg-secondary">{principle.description}</p>
+          </article>
+        ))
+      }
+    </div>
+  </PageSection>
 
-          <p>
-            我参与和推动过微前端平台改造、审批能力统一、 前端工程规范以及复杂业务模块建设。
-            这些经历让我越来越重视架构设计与真实业务收益之间的关系。
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Now -->
-    <section
-      class="mt-28 border-t border-border pt-16 sm:mt-32 sm:pt-20"
-      aria-labelledby="now-title"
-    >
-      <p class="text-sm font-medium tracking-[0.18em] text-fg-subtle uppercase">Now</p>
-
-      <h2
-        id="now-title"
-        class="mt-5 max-w-3xl text-3xl font-semibold tracking-tight text-fg sm:text-4xl"
-      >
-        继续写代码，也继续拓宽技术边界。
-      </h2>
-
-      <p class="mt-6 max-w-2xl text-base leading-8 text-fg-muted">
-        目前我仍然保持一线开发，同时持续学习 React、Astro 和 AI Agent
-        开发，并通过这个网站记录真实的学习和工程实践。
+  <PageSection eyebrow="Experience" title="从业务开发，到系统设计。" headingId="experience-title">
+    <div class="max-w-2xl space-y-5 text-[0.9375rem] leading-[1.85] text-fg-secondary sm:text-base">
+      <p>
+        多年的前端开发经历让我逐渐从关注单个页面，转向关注应用之间的边界、团队协作方式以及系统长期演进的问题。
       </p>
-    </section>
 
-    <!-- Connect -->
-    <section
-      class="mt-28 border-t border-border pt-16 sm:mt-32 sm:pt-20"
-      aria-labelledby="connect-title"
-    >
-      <h2
-        id="connect-title"
-        class="max-w-3xl text-3xl font-semibold tracking-tight text-fg sm:text-4xl"
+      <p>
+        我参与和推动过微前端平台改造、审批能力统一、前端工程规范以及复杂业务模块建设。这些经历让我越来越重视架构设计与真实业务收益之间的关系。
+      </p>
+    </div>
+  </PageSection>
+
+  <PageSection eyebrow="Now" title="继续写代码，也继续拓宽技术边界。" headingId="now-title">
+    <p class="max-w-2xl text-[0.9375rem] leading-[1.85] text-fg-secondary sm:text-base">
+      目前我仍然保持一线开发，同时持续学习 React、Astro 和 AI Agent
+      开发，并通过这个网站记录真实的学习和工程实践。
+    </p>
+  </PageSection>
+
+  <PageSection eyebrow="Continue" title="想继续了解我？" headingId="connect-title">
+    <div class="flex flex-wrap items-center gap-3">
+      <a
+        href="/blog"
+        class="group inline-flex min-h-11 items-center gap-2 rounded-full focus-ring bg-brand px-5 py-2.5 text-sm font-medium text-brand-foreground transition-transform hover:-translate-y-0.5 motion-reduce:transform-none"
       >
-        想继续了解我？
-      </h2>
+        <span>阅读博客</span>
+        <ArrowUpRight
+          className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+          aria-hidden="true"
+        />
+      </a>
 
-      <div class="mt-8 flex flex-wrap gap-4">
-        <a
-          href="/blog"
-          class="inline-flex min-h-11 items-center rounded-full focus-ring bg-brand px-5 py-2.5 text-sm font-medium text-brand-foreground transition-transform hover:-translate-y-0.5 motion-reduce:transform-none"
-        >
-          阅读博客
-          <span class="ml-2" aria-hidden="true">→</span>
-        </a>
-
-        <a
-          href="/#projects"
-          class="inline-flex min-h-11 items-center rounded-full border focus-ring border-border px-5 py-2.5 text-sm font-medium text-fg-muted transition-colors hover:text-fg"
-        >
-          查看项目
-        </a>
-      </div>
-    </section>
-  </div>
-</BaseLayout>
+      <a
+        href="/projects"
+        class="group inline-flex min-h-11 items-center gap-2 rounded-full border focus-ring border-border bg-bg-elevated/45 px-5 py-2.5 text-sm font-medium text-fg-secondary transition-colors hover:border-border-strong hover:bg-bg-elevated hover:text-fg"
+      >
+        <span>查看项目</span>
+        <ArrowUpRight
+          className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+          aria-hidden="true"
+        />
+      </a>
+    </div>
+  </PageSection>
+</PageLayout>

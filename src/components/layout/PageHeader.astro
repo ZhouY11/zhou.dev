@@ -1,0 +1,110 @@
+---
+import type { PageSubNavItem } from '@/config/site';
+
+import { toIndexLabel } from '@/lib/utils';
+
+interface Props {
+  eyebrow: string;
+  meta?: string;
+  title: string;
+  titleMuted?: string;
+  description?: string;
+  headingId?: string;
+  backHref?: string;
+  backLabel?: string;
+  subNav?: readonly PageSubNavItem[];
+  subNavLabel?: string;
+}
+
+const {
+  eyebrow,
+  meta,
+  title,
+  titleMuted,
+  description,
+  headingId,
+  backHref,
+  backLabel,
+  subNav,
+  subNavLabel = '页面子导航',
+} = Astro.props;
+
+const normalizePath = (path: string) => path.replace(/\/+$/, '') || '/';
+const currentPath = normalizePath(Astro.url.pathname);
+const hasSubNav = Boolean(subNav && subNav.length > 0);
+---
+
+<header class="border-b border-border pb-9 sm:pb-11">
+  {
+    backHref && backLabel && (
+      <a
+        href={backHref}
+        class="mb-6 inline-flex min-h-10 items-center gap-1.5 rounded-md focus-ring text-sm text-fg-muted transition-colors hover:text-fg"
+      >
+        <span aria-hidden="true">←</span>
+        <span>{backLabel}</span>
+      </a>
+    )
+  }
+
+  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <p class="font-mono-tabular text-xs font-medium tracking-[0.18em] text-fg-subtle uppercase">
+      {eyebrow}
+    </p>
+
+    {meta && <p class="font-mono-tabular text-xs text-fg-subtle">{meta}</p>}
+  </div>
+
+  <h1
+    id={headingId}
+    class="mt-4 max-w-4xl font-heading text-3xl leading-[1.16] font-semibold tracking-[-0.03em] text-fg sm:text-4xl lg:text-[3.125rem] lg:leading-[1.12]"
+  >
+    {title}
+    {titleMuted && <span class="text-fg-muted">{titleMuted}</span>}
+  </h1>
+
+  {
+    description && (
+      <p class="mt-5 max-w-2xl text-[0.9375rem] leading-[1.8] text-pretty text-fg-secondary sm:text-base">
+        {description}
+      </p>
+    )
+  }
+
+  {
+    hasSubNav && subNav && (
+      <nav class="mt-7" aria-label={subNavLabel}>
+        <div class="inline-flex max-w-full flex-wrap items-center gap-1 rounded-2xl border border-border bg-bg-elevated/70 p-1 shadow-[inset_0_1px_0_var(--site-border)] sm:rounded-full">
+          {subNav.map((item) => {
+            const isCurrent = item.active ?? normalizePath(item.href) === currentPath;
+
+            return (
+              <a
+                href={item.href}
+                aria-current={isCurrent ? 'page' : undefined}
+                class:list={[
+                  'inline-flex min-h-9 items-center gap-1.5 rounded-full focus-ring px-4 py-1.5 text-sm font-medium transition-colors duration-200',
+                  isCurrent
+                    ? 'bg-brand text-brand-foreground shadow-[0_6px_18px_-8px_color-mix(in_srgb,var(--site-brand)_75%,transparent)]'
+                    : 'text-fg-muted hover:bg-bg-muted/70 hover:text-fg',
+                ]}
+              >
+                <span>{item.label}</span>
+                {typeof item.count === 'number' && (
+                  <span
+                    class:list={[
+                      'font-mono-tabular text-[0.6875rem]',
+                      isCurrent ? 'text-brand-foreground/80' : 'text-fg-subtle',
+                    ]}
+                  >
+                    {toIndexLabel(item.count)}
+                  </span>
+                )}
+              </a>
+            );
+          })}
+        </div>
+      </nav>
+    )
+  }
+</header>

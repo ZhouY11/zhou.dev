@@ -1,0 +1,25 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  ogImage?: string;
+  ogImageAlt?: string;
+}
+
+const { title, description, noindex, ogImage, ogImageAlt } = Astro.props;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  noindex={noindex}
+  ogImage={ogImage}
+  ogImageAlt={ogImageAlt}
+>
+  <div class="mx-auto w-full max-w-6xl px-6 pt-12 pb-24 sm:px-8 sm:pt-16 sm:pb-28 lg:px-10">
+    <slot />
+  </div>
+</BaseLayout>
