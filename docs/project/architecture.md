@@ -59,7 +59,7 @@ Astro Content Collection (projects)
   → getFeaturedProjects → index.astro → SelectedProjects.astro
   → ProjectShowcase receives ProjectSummary[]
   → accessible selector updates the selected project ID
-  → corresponding project detail is shown and links to /projects/:id
+  → corresponding project detail is shown and links to /projects/:id/
 ```
 
 Keep project queries and summary generation at build time. The React boundary owns selection and detail transitions. The semantic control owns keyboard behavior, focus and selection announcements. Apply the frosted surface in CSS.
@@ -109,12 +109,12 @@ The black-hole homepage now defines the whole site's visual direction. The produ
 Blog content uses Astro Content Collections.
 
 ```text
-/blog
+/blog/
 ├── tags/
-│   └── :tag
+│   └── :tag/
 ├── series/
-│   └── :series
-└── article
+│   └── :series/
+└── :article/
     ├── tag links
     ├── series navigation
     └── related posts
@@ -133,8 +133,40 @@ src/content/projects/*.md
         |
         +---- metadata → homepage / projects index
         |
-        +---- Markdown body → `/projects/:id`
+        +---- Markdown body → `/projects/:id/`
 ```
+
+## SEO Architecture
+
+### Canonical URLs
+
+The production origin is `https://zhoudev.com`. HTTP and `www` requests redirect permanently to HTTPS on the apex domain. Keep one preferred URL for each published page.
+
+- End page paths with one slash. Use lowercase ASCII letters, digits and hyphens for new English slugs. Preserve existing published slugs.
+- Keep file and asset paths unchanged, including `/robots.txt`, `/rss.xml`, `/sitemap-index.xml` and `/og/site.png`.
+- Keep fragment identifiers for in-page navigation. Omit fragments and tracking parameters from canonical URLs and sitemap entries.
+
+| Resource         | Preferred path                                                 |
+| ---------------- | -------------------------------------------------------------- |
+| Home and about   | `/`, `/about/`                                                 |
+| Blog and article | `/blog/`, `/blog/hello-astro/`                                 |
+| Tag and series   | `/blog/tags/react/`, `/blog/series/from-frontend-to-ai-agent/` |
+| Project and work | `/projects/unified-approval-workbench/`, `/works/yohoo-park/`  |
+
+### URL generation
+
+1. `astro.config.mjs` uses `SITE_URL` for Astro's `site`, defaulting to the production origin. `DEPLOY_PLATFORM` selects hosting integrations. Keep the same canonical origin across hosts.
+2. Navigation, content summaries, Astro templates, React islands and Markdown links should point directly to the preferred page path. Build absolute URLs from the configured site when required.
+3. `BaseLayout.astro` resolves the page pathname against `Astro.site`. `SEO.astro` uses that URL for both `rel="canonical"` and `og:url`. Use the same URL for the page in any future structured data.
+4. `@astrojs/sitemap` emits the published page URLs. `robots.txt` advertises the sitemap index. Verify that generated RSS article links match the canonical URLs and preserve existing feed GUIDs when changing routes.
+
+### Indexing and release checks
+
+- Allow crawling and indexing of the homepage, about page, published articles, tags, series, projects, works and their public listings. Exclude drafts from generated pages and sitemaps.
+- Return HTTP 404 for missing content without a replacement. Keep the standalone 404 template marked `noindex` and outside the sitemap. Redirect a moved page to its equivalent replacement.
+- Keep RSS and sitemap files accessible to crawlers. They are discovery endpoints and do not need individual indexing requests.
+- After building, compare internal page links, canonical tags, `og:url` and sitemap entries. Check that each sitemap URL resolves directly, has an inbound link and permits indexing. Test nested navigation and check giscus thread identity before changing published article paths.
+- After deployment, verify live status codes and inspect affected canonical URLs in Search Console. Expected alternates and redirect sources can remain excluded when their intended destinations are correct.
 
 ## Search Architecture
 
@@ -213,6 +245,5 @@ Rules:
 - do not maintain deployment-specific long-lived branches
 - `DEPLOY_PLATFORM` controls provider-specific behavior
 - `SITE_URL` controls canonical identity
-- during migration validation, `SITE_URL` remains the Vercel URL
-- after cutover, both hosts should use `https://zhoudev.com` as canonical identity
+- both production builds use `https://zhoudev.com` as the [canonical origin](#seo-architecture)
 - do not operate two equally public canonical sites
