@@ -197,7 +197,7 @@ Micro Applications
 
 ### 后续平台能力更容易复用
 
-在此基础上，我们设计了[统一审批工作台](/projects/unified-approval-workbench)。主应用统一对接外部审批平台，再按权限把不同子应用的业务表单加载到同一个审批容器里。
+在此基础上，我们设计了[统一审批工作台](/projects/unified-approval-workbench/)。主应用统一对接外部审批平台，再按权限把不同子应用的业务表单加载到同一个审批容器里。
 
 ## 我从这个项目中学到什么
 

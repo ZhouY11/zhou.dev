@@ -45,7 +45,7 @@ export function toBlogPostSummary(post: BlogEntry): BlogPostSummary {
     description: post.data.description,
     publishedAt: post.data.publishedAt,
     tags: post.data.tags,
-    href: `/blog/${post.id}`,
+    href: `/blog/${post.id}/`,
   };
 }
 
@@ -59,7 +59,7 @@ export function slugifyBlogTag(tag: string) {
 }
 
 export function getBlogTagPath(tag: string) {
-  return `/blog/tags/${slugifyBlogTag(tag)}`;
+  return `/blog/tags/${slugifyBlogTag(tag)}/`;
 }
 
 export function buildBlogTags(posts: BlogEntry[]): BlogTagSummary[] {

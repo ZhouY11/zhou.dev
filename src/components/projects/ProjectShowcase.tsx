@@ -47,7 +47,7 @@ export default function ProjectShowcase({ projects, totalCount = projects.length
         </div>
 
         <a
-          href="/projects"
+          href="/projects/"
           className="group inline-flex shrink-0 items-center gap-1.5 self-start text-sm text-fg-secondary transition-colors hover:text-fg md:self-end"
         >
           <span className="font-mono-tabular">全部 {totalCount} 项实践索引</span>

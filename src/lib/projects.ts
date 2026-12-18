@@ -16,7 +16,7 @@ function toProjectSummary(
     year: data.year,
     tags: data.tags,
     highlights: data.highlights,
-    href: `/projects/${id}`,
+    href: `/projects/${id}/`,
     repository: data.repository,
     website: data.website,
   };

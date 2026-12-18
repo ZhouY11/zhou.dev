@@ -20,7 +20,7 @@ function toWorkSummary(
     coverAlt: data.coverAlt,
     tags: data.tags,
     highlights: data.highlights,
-    href: `/works/${id}`,
+    href: `/works/${id}/`,
     website: data.website,
   };
 }

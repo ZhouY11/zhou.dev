@@ -25,7 +25,7 @@ function toPostSummary(
     category: data.category,
     tags: data.tags,
     publishedAt: data.publishedAt,
-    href: `/blog/${id}`,
+    href: `/blog/${id}/`,
   };
 }
 

@@ -88,7 +88,7 @@ const { series, relatedPosts = [], ogImage, post, olderPost, newerPost } = Astro
             <div>
               {newerPost && (
                 <a
-                  href={`/blog/${newerPost.id}`}
+                  href={`/blog/${newerPost.id}/`}
                   class="group block rounded-xl border focus-ring border-border p-4 hover:border-highlight/20"
                 >
                   <span class="text-xs text-fg-subtle">较新的文章</span>
@@ -103,7 +103,7 @@ const { series, relatedPosts = [], ogImage, post, olderPost, newerPost } = Astro
             <div>
               {olderPost && (
                 <a
-                  href={`/blog/${olderPost.id}`}
+                  href={`/blog/${olderPost.id}/`}
                   class="group block rounded-xl border focus-ring border-border p-4 text-right hover:border-highlight/20"
                 >
                   <span class="text-xs text-fg-subtle">较早的文章</span>

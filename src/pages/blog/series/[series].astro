@@ -38,7 +38,7 @@ const posts = await getPostsBySeries(series.id);
     title={series.title}
     description={series.description}
     headingId="series-title"
-    backHref="/blog/series"
+    backHref="/blog/series/"
     backLabel="所有系列"
   />
 
@@ -53,7 +53,7 @@ const posts = await getPostsBySeries(series.id);
         posts.map((post, index) => (
           <li>
             <a
-              href={`/blog/${post.id}`}
+              href={`/blog/${post.id}/`}
               class="group block rounded-panel border focus-ring border-border bg-bg-elevated/45 p-6 transition-colors duration-200 hover:border-border-strong hover:bg-bg-elevated/85 sm:p-7"
             >
               <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
