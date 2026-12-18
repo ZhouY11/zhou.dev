@@ -1,45 +1,70 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro';
+import { ArrowUpRight } from 'lucide-react';
+
+import PageHeader from '@/components/layout/PageHeader.astro';
+import PageSection from '@/components/layout/PageSection.astro';
+import { siteConfig } from '@/config/site';
+import PageLayout from '@/layouts/PageLayout.astro';
 import { getBlogSeriesList } from '@/lib/blog';
+import { toIndexLabel } from '@/lib/utils';
 
 const seriesList = await getBlogSeriesList();
+const countMeta = `共 ${toIndexLabel(seriesList.length)} 个系列`;
 ---
 
-<BaseLayout title="文章系列" description="按完整学习和工程实践系列浏览 Zhou 的技术文章。">
-  <div class="mx-auto w-full max-w-6xl px-6 pt-12 pb-20 sm:px-8 sm:pt-16 sm:pb-28 lg:px-10">
-    <header class="max-w-3xl">
-      <p class="text-sm font-medium tracking-[0.18em] text-fg-subtle uppercase">Series</p>
+<PageLayout title="文章系列" description="按完整学习和工程实践系列浏览 Zhou 的技术文章。">
+  <PageHeader
+    eyebrow="Blog · Series"
+    meta={countMeta}
+    title="不只阅读单篇文章，"
+    titleMuted="也顺着脉络看完整演进。"
+    description="系列文章记录一个主题从问题出现、方案设计到实际落地的完整过程。"
+    headingId="series-list-title"
+    subNav={siteConfig.blogSubNav}
+    subNavLabel="博客内容浏览"
+  />
 
-      <h1 class="mt-5 text-4xl font-semibold tracking-tight text-fg sm:text-5xl">
-        不只阅读单篇文章
-      </h1>
-
-      <p class="mt-6 max-w-2xl leading-8 text-fg-muted">
-        系列文章记录一个主题从问题出现、方案设计到实际落地的完整过程。
-      </p>
-    </header>
-
-    <div class="mt-14 border-t border-border">
+  <PageSection
+    eyebrow="Collections"
+    title="文章系列"
+    subtitle="适合按顺序系统阅读完整主题与演进过程。"
+    headingId="series-collections-title"
+  >
+    <div class="space-y-4">
       {
-        seriesList.map((series) => (
-          <article class="grid gap-5 border-b border-border py-9 lg:grid-cols-[1fr_auto] lg:gap-10">
-            <div>
-              <h2 class="text-2xl font-semibold tracking-tight text-fg">
-                <a
-                  href={`/blog/series/${series.id}`}
-                  class="rounded-md focus-ring hover:text-brand-text"
-                >
-                  {series.title}
-                </a>
-              </h2>
+        seriesList.map((series, index) => (
+          <article>
+            <a
+              href={`/blog/series/${series.id}`}
+              class="group block rounded-panel border focus-ring border-border bg-bg-elevated/45 p-6 transition-colors duration-200 hover:border-border-strong hover:bg-bg-elevated/85 sm:p-7"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <div class="font-mono-tabular flex items-center gap-2 text-xs text-fg-subtle">
+                  <span class="text-brand-text">{toIndexLabel(index + 1)}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>共 {series.count} 篇</span>
+                </div>
 
-              <p class="mt-4 max-w-2xl leading-7 text-fg-muted">{series.description}</p>
-            </div>
+                <span class="inline-flex items-center gap-1.5 text-sm font-medium whitespace-nowrap text-fg-muted transition-colors group-hover:text-brand-text group-focus-visible:text-brand-text">
+                  <span>浏览系列</span>
+                  <ArrowUpRight
+                    className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </span>
+              </div>
 
-            <p class="text-sm text-fg-subtle lg:pt-1">{series.count} 篇</p>
+              <h3 class="mt-4 font-heading text-xl leading-snug font-semibold tracking-tight text-fg transition-colors group-hover:text-brand-text group-focus-visible:text-brand-text sm:text-[1.375rem]">
+                {series.title}
+              </h3>
+
+              <p class="mt-2.5 max-w-2xl text-[0.9375rem] leading-[1.75] text-pretty text-fg-secondary">
+                {series.description}
+              </p>
+            </a>
           </article>
         ))
       }
     </div>
-  </div>
-</BaseLayout>
+  </PageSection>
+</PageLayout>

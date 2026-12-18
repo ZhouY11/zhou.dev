@@ -2,8 +2,11 @@
 import type { BlogTagSummary } from '@/lib/blog-taxonomy';
 
 import BlogCard from '@/components/blog/BlogCard.astro';
-import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/layout/PageHeader.astro';
+import PageSection from '@/components/layout/PageSection.astro';
+import PageLayout from '@/layouts/PageLayout.astro';
 import { getBlogTags, getPostsByTag } from '@/lib/blog';
+import { toIndexLabel } from '@/lib/utils';
 
 interface Props {
   tag: BlogTagSummary;
@@ -24,34 +27,31 @@ export async function getStaticPaths() {
 }
 
 const { tag } = Astro.props;
-
 const posts = await getPostsByTag(tag.slug);
 ---
 
-<BaseLayout
+<PageLayout
   title={`${tag.label} 相关文章`}
   description={`浏览所有与 ${tag.label} 相关的技术文章。`}
 >
-  <div class="mx-auto w-full max-w-6xl px-6 pt-12 pb-20 sm:px-8 sm:pt-16 sm:pb-28 lg:px-10">
-    <header class="max-w-3xl">
-      <a
-        href="/blog/tags"
-        class="inline-flex rounded-md focus-ring text-sm text-fg-muted hover:text-fg"
-      >
-        ← 所有标签
-      </a>
+  <PageHeader
+    eyebrow="Tag Archive"
+    meta={`共 ${toIndexLabel(tag.count)} 篇文章`}
+    title={`#${tag.label}`}
+    description={`浏览所有与 ${tag.label} 相关的技术文章与工程笔记。`}
+    headingId="tag-title"
+    backHref="/blog/tags"
+    backLabel="所有标签"
+  />
 
-      <h1 class="mt-8 text-4xl font-semibold tracking-tight text-fg sm:text-5xl">
-        #{tag.label}
-      </h1>
-
-      <p class="mt-5 text-fg-muted">
-        {tag.count} 篇文章
-      </p>
-    </header>
-
-    <div class="mt-14 grid gap-6">
+  <PageSection
+    eyebrow="Articles"
+    title="相关文章"
+    subtitle={`按发布时间倒序整理所有 #${tag.label} 主题内容。`}
+    headingId="tag-posts-title"
+  >
+    <div class="space-y-4">
       {posts.map((post) => <BlogCard post={post} />)}
     </div>
-  </div>
-</BaseLayout>
+  </PageSection>
+</PageLayout>

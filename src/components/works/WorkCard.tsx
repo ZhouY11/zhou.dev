@@ -7,6 +7,7 @@ import BlurHeading from '@/components/shared/BlurHeading';
 import DecodeLabel from '@/components/shared/DecodeLabel';
 import GlassCard from '@/components/shared/GlassCard';
 import SiteMagnet from '@/components/shared/SiteMagnet';
+import { toIndexLabel } from '@/lib/utils';
 import {
   clamp01,
   computeUnifiedWorkProgress,
@@ -495,8 +496,4 @@ function WorkCardVisual({
       </div>
     </div>
   );
-}
-
-function toIndexLabel(idx: number): string {
-  return idx < 10 ? `0${idx}` : `${idx}`;
 }

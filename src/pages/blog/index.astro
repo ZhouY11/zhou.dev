@@ -1,63 +1,46 @@
 ---
-import BlogCard from '../../components/blog/BlogCard.astro';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPublishedPosts } from '../../lib/blog';
+import BlogCard from '@/components/blog/BlogCard.astro';
+import PageHeader from '@/components/layout/PageHeader.astro';
+import PageSection from '@/components/layout/PageSection.astro';
+import { siteConfig } from '@/config/site';
+import PageLayout from '@/layouts/PageLayout.astro';
+import { getPublishedPosts } from '@/lib/blog';
+import { toIndexLabel } from '@/lib/utils';
 
 const posts = await getPublishedPosts();
+const countMeta = `共 ${toIndexLabel(posts.length)} 篇文章`;
 ---
 
-<BaseLayout title="Blog" description="记录前端架构、工程化、性能优化与 AI Agent 开发实践。">
-  <div class="mx-auto max-w-4xl px-6 pt-12 pb-24 sm:pt-16">
-    <section aria-labelledby="blog-title">
-      <p class="text-sm font-medium tracking-[0.18em] text-fg-subtle uppercase">Blog</p>
+<PageLayout title="博客" description="记录前端架构、工程化、性能优化与 AI Agent 开发实践。">
+  <PageHeader
+    eyebrow="Blog"
+    meta={countMeta}
+    title="记录真实问题，"
+    titleMuted="也沉淀工程思考。"
+    description="关于前端架构、工程化、性能优化以及 AI Agent 的实践与思考。"
+    headingId="blog-title"
+    subNav={siteConfig.blogSubNav}
+    subNavLabel="博客内容浏览"
+  />
 
-      <h1
-        id="blog-title"
-        class="mt-6 max-w-4xl text-4xl leading-[1.08] font-semibold tracking-[-0.035em] text-fg sm:text-5xl lg:text-7xl"
-      >
-        Notes &
-        <span class="text-fg-muted"> Articles</span>
-      </h1>
-
-      <p class="mt-10 text-base leading-8 text-fg-muted sm:text-lg">
-        关于前端架构、工程化、性能优化以及 AI Agent 的实践与思考。
-      </p>
-
-      <nav class="mt-8 flex flex-wrap gap-2" aria-label="博客内容浏览">
-        <a
-          href="/blog"
-          aria-current="page"
-          class="rounded-full focus-ring bg-brand px-4 py-2 text-sm font-medium text-brand-foreground"
-        >
-          全部文章
-        </a>
-
-        <a
-          href="/blog/tags"
-          class="rounded-full border focus-ring border-border px-4 py-2 text-sm text-fg-muted transition-colors hover:text-fg"
-        >
-          标签
-        </a>
-
-        <a
-          href="/blog/series"
-          class="rounded-full border focus-ring border-border px-4 py-2 text-sm text-fg-muted transition-colors hover:text-fg"
-        >
-          系列
-        </a>
-      </nav>
-    </section>
-
+  <PageSection
+    eyebrow="Archive"
+    title="全部文章"
+    subtitle="按发布时间倒序整理，持续记录实践中的问题与复盘。"
+    headingId="posts-list-title"
+  >
     {
       posts.length > 0 ? (
-        <div class="mt-18 space-y-4 sm:mt-22">
+        <div class="space-y-4">
           {posts.map((post) => (
             <BlogCard post={post} />
           ))}
         </div>
       ) : (
-        <p class="mt-18 text-xl text-fg-subtle sm:mt-22">暂时还没有发布文章。</p>
+        <div class="rounded-panel border border-border bg-bg-elevated/35 p-8 text-center">
+          <p class="text-fg-muted">暂时还没有发布文章。</p>
+        </div>
       )
     }
-  </div>
-</BaseLayout>
+  </PageSection>
+</PageLayout>

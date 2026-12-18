@@ -7,6 +7,7 @@ import { useRef, useState } from 'react';
 import BlurHeading from '@/components/shared/BlurHeading';
 import DecodeLabel from '@/components/shared/DecodeLabel';
 import GlassCard from '@/components/shared/GlassCard';
+import { toIndexLabel } from '@/lib/utils';
 
 interface Props {
   projects: ProjectSummary[];
@@ -25,8 +26,8 @@ export default function ProjectShowcase({ projects, totalCount = projects.length
     projects.findIndex((p) => p.id === activeId),
   );
   const activeProject = projects[activeIndex] ?? projects[0];
-  const indexLabel = String(activeIndex + 1).padStart(2, '0');
-  const totalLabel = String(projects.length).padStart(2, '0');
+  const indexLabel = toIndexLabel(activeIndex + 1);
+  const totalLabel = toIndexLabel(projects.length);
 
   return (
     <div className="mx-auto max-w-6xl px-5 sm:px-8">
@@ -64,7 +65,7 @@ export default function ProjectShowcase({ projects, totalCount = projects.length
         >
           {projects.map((item, idx) => {
             const isSelected = item.id === activeProject.id;
-            const num = String(idx + 1).padStart(2, '0');
+            const num = toIndexLabel(idx + 1);
             return (
               <button
                 key={item.id}

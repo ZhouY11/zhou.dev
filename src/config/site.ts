@@ -4,6 +4,13 @@ export interface SiteNavItem {
   sectionId?: string;
 }
 
+export interface PageSubNavItem {
+  label: string;
+  href: string;
+  count?: number;
+  active?: boolean;
+}
+
 export const siteConfig = {
   name: 'Zhou',
 
@@ -60,6 +67,21 @@ export const siteConfig = {
       sectionId: 'about',
     },
   ] satisfies readonly SiteNavItem[],
+
+  blogSubNav: [
+    {
+      label: '全部文章',
+      href: '/blog',
+    },
+    {
+      label: '标签',
+      href: '/blog/tags',
+    },
+    {
+      label: '系列',
+      href: '/blog/series',
+    },
+  ] satisfies readonly PageSubNavItem[],
 
   links: {
     website: 'https://zhoudev.com/',
