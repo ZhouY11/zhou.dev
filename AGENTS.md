@@ -15,6 +15,13 @@
 - Define shared UI colors and fonts in `src/styles/tokens.css` using `--site-*`. Follow the [color system](docs/project/color-system.md) for sRGB-gamut OKLCH, semantic CSS and static HEX/RGB imports from `virtual:site-colors`.
 - Preserve the Chinese-first product direction, deep-space palette with Iris Blue and ice-blue lighting, and original Inter typography. Keep the Luma component language for lightweight reading controls.
 
+## SEO
+
+- Follow the [SEO architecture](docs/project/architecture.md#seo-architecture) for routes, internal links, metadata, feeds and indexing.
+- Link directly to canonical page paths with a trailing slash in navigation, templates, components and Markdown. Preserve file extensions, asset paths and in-page anchors.
+- Use the configured Astro site for absolute URLs. Keep canonical tags, `og:url`, sitemap entries and RSS article links consistent. Preserve existing RSS GUIDs and giscus thread identity.
+- For SEO changes, inspect the production build for broken or noncanonical links, accidental `noindex` directives and sitemap omissions. Keep drafts and the 404 template out of the sitemap. Verify affected live URLs after deployment.
+
 ## Project Context
 
 Before architecture, deployment, SEO, or other cross-cutting work, read:

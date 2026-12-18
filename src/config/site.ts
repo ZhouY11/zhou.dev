@@ -33,15 +33,15 @@ export const siteConfig = {
     },
     {
       label: '项目',
-      href: '/projects',
+      href: '/projects/',
     },
     {
       label: '博客',
-      href: '/blog',
+      href: '/blog/',
     },
     {
       label: '关于',
-      href: '/about',
+      href: '/about/',
     },
   ] satisfies readonly SiteNavItem[],
 
@@ -71,15 +71,15 @@ export const siteConfig = {
   blogSubNav: [
     {
       label: '全部文章',
-      href: '/blog',
+      href: '/blog/',
     },
     {
       label: '标签',
-      href: '/blog/tags',
+      href: '/blog/tags/',
     },
     {
       label: '系列',
-      href: '/blog/series',
+      href: '/blog/series/',
     },
   ] satisfies readonly PageSubNavItem[],
 
